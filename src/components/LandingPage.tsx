@@ -202,8 +202,8 @@ export function LandingPage({
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 flex flex-col gap-6">
-              <p className="text-xs font-medium text-text-secondary tracking-wide">
-                Open-Meteo CAMS Atmospheric Data · Official India CPCB &amp; US EPA Formulas
+              <p className="font-headline text-lg sm:text-xl lg:text-2xl font-semibold text-primary tracking-tight leading-snug">
+                AirPulse – AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
               </p>
 
               <h1
@@ -458,6 +458,31 @@ export function LandingPage({
                 </button>
               );
             })}
+          </div>
+        </section>
+        {/* About the Project */}
+        <section className="border-t border-border-subtle bg-surface-secondary/50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-2xl flex flex-col gap-2">
+              <span className="text-xs font-semibold text-secondary">About the Project</span>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold text-text-primary">
+                AirPulse – AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
+              </h2>
+              <p className="text-sm text-text-secondary leading-relaxed">
+                AirPulse combines live Open-Meteo (Copernicus CAMS) air-quality telemetry with
+                official India CPCB and US EPA (2024) breakpoint calculations and the Berkeley Earth
+                PM2.5 cigarette-equivalent approximation, making environmental exposure transparent,
+                verifiable, and easy to understand across any location worldwide.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('methodology')}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-card border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
+            >
+              <span>Read Methodology</span>
+              <ArrowRight className="w-3.5 h-3.5 text-primary" />
+            </button>
           </div>
         </section>
       </main>
