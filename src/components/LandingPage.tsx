@@ -202,11 +202,16 @@ export function LandingPage({
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 flex flex-col gap-6">
-              <p
-                className="font-headline text-2xl sm:text-3xl lg:text-[34px] font-bold text-primary tracking-tight leading-[1.2] max-w-2xl text-left"
-                style={{ textWrap: 'balance' }}
-              >
-                AirPulse – AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
+              <p className="max-w-2xl text-left">
+                <span className="block font-headline text-3xl sm:text-4xl lg:text-[42px] font-bold text-primary tracking-tight leading-none">
+                  AirPulse
+                </span>
+                <span
+                  className="block mt-2 font-headline text-sm sm:text-base lg:text-lg font-medium text-text-secondary tracking-normal leading-snug"
+                  style={{ textWrap: 'balance' }}
+                >
+                  AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
+                </span>
               </p>
 
               <h1
