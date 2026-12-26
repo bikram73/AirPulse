@@ -326,7 +326,7 @@ All endpoints are served by the **Express** router (`server/app.ts`) under `/api
 | Method | Endpoint | Description |
 |:---:|:---|:---|
 | `GET` | `/api/health` | Service status & optional provider capabilities (`open_meteo`, `waqi`, `gemini`). |
-| `GET` | `/api/geocode?q=Bengaluru` | Geocoding autocomplete search (`count` 1–15). |
+| `GET` | `/api/geocode?q=Kolkata` | Geocoding autocomplete search (`count` 1–15). |
 | `GET` | `/api/air-quality?latitude=12.97&longitude=77.59&forecast_days=5&past_days=2` | Normalized current, hourly, forecast, 24h deltas & calculated AQI snapshot. |
 | `GET` | `/api/waqi?latitude=12.97&longitude=77.59` | Optional WAQI ground-station feed (`503` if `WAQI_API_TOKEN` not set). |
 | `GET` | `/api/aqi?latitude=12.97&longitude=77.59&standard=cpcb` | Deterministic AQI from live coordinates (`cpcb` or `us_epa`). |
@@ -385,7 +385,7 @@ Latest verified result: **24 / 24 passing (`5 suites`, `0 failed`)**:
 - **India CPCB NAQI Suite (8 tests):** Boundary points (`30→50`, `60→100`, `90→200`, `120→300`, `250→400`, `380→500`), interpolation (`88→193`), dominant pollutant selection, CO `µg/m³ → mg/m³` conversion, `NH3` & `Pb` support, upper-range overflow flag, official `≥3` pollutant completeness enforcement, and all-null handling.
 - **US EPA (2024) Suite (2 tests):** Updated `0.0–9.0 µg/m³` Good threshold, decimal truncation (`9.09→9.0→50`), and independent calculation vs. CPCB.
 - **Validators & Null Preservation Suite (4 tests):** Coordinate bounds, query/days validation, `parseNullableNumber` keeping missing values `null`, and Open-Meteo normalizer preserving `null`s.
-- **Live Open-Meteo Integration (1 test):** Real geocoding lookup for Bengaluru followed by live air-quality, hourly, and forecast payload checks.
+- **Live Open-Meteo Integration (1 test):** Real geocoding lookup for Kolkata followed by live air-quality, hourly, and forecast payload checks.
 
 Additional verification checks:
 - `npm run lint` (`tsc --noEmit`) — Zero TypeScript errors
