@@ -207,11 +207,28 @@ export default function App() {
     };
   }, [provider, capabilities.waqi, activeLocation]);
 
-  // Sync theme class on <html>
+  // Sync theme class on <html> and tab favicon
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) root.classList.add('dark');
     else root.classList.remove('dark');
+
+    const faviconHref = isDark ? '/favicon-dark.svg' : '/favicon-light.svg';
+    const iconLinks = document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]');
+    if (iconLinks.length > 0) {
+      iconLinks.forEach((link) => {
+        link.removeAttribute('media');
+        link.href = faviconHref;
+      });
+    } else {
+      const link = document.createElement('link');
+      link.id = 'app-favicon';
+      link.rel = 'icon';
+      link.type = 'image/svg+xml';
+      link.href = faviconHref;
+      document.head.appendChild(link);
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
     } catch {
