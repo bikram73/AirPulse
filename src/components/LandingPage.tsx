@@ -509,9 +509,18 @@ export function LandingPage({
             </a>{' '}
             data.
           </p>
-          <p className="text-text-muted">
-            Educational particulate exposure comparison, not a medical equivalence to smoking.
-          </p>
+          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-end">
+            <p className="text-text-muted">
+              Educational particulate exposure comparison, not a medical equivalence to smoking.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('license')}
+              className="text-primary hover:underline font-medium cursor-pointer shrink-0"
+            >
+              MIT License
+            </button>
+          </div>
         </div>
       </footer>
     </div>

@@ -14,6 +14,7 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 ![Netlify Ready](https://img.shields.io/badge/Netlify-Ready-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-24%2F24%20Passing-20D6A1?style=flat-square)
 ![Open-Meteo](https://img.shields.io/badge/Data-Open--Meteo%20CAMS-0EA5E9?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 
 </div>
 
@@ -46,6 +47,7 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 | <div align="center">**Understand the educational purpose and scientific limitations of cigarette-equivalence calculations.** 👉</div> | <a href="#disclaimer"><img src="https://img.shields.io/badge/⚕️%20Disclaimer-EF4444?style=for-the-badge" alt="Disclaimer" /></a> |
 | <div align="center">**Explore future improvements and planned project enhancements.** 👉</div> | <a href="#future-enhancements"><img src="https://img.shields.io/badge/🔮%20Future%20Enhancements-6366F1?style=for-the-badge" alt="Future Enhancements" /></a> |
 | <div align="center">**View licensing information and project acknowledgements.** 👉</div> | <a href="#license-and-acknowledgements"><img src="https://img.shields.io/badge/📜%20License%20%26%20Acknowledgements-64748B?style=for-the-badge" alt="License and Acknowledgements" /></a> |
+| <div align="center">**Read the full MIT License terms for this project.** 👉</div> | <a href="./LICENSE"><img src="https://img.shields.io/badge/⚖️%20MIT%20License-16A34A?style=for-the-badge" alt="MIT License" /></a> |
 
 </div>
 
@@ -169,6 +171,7 @@ AirPulse/
 │   └── airpulse.test.ts            # 24 automated unit & live Open-Meteo integration tests
 ├── .env.example                    # Optional server-side env var placeholders
 ├── ARCHITECTURE.md                 # System architecture & data-flow documentation
+├── LICENSE                         # MIT License
 ├── TECHNICAL_REPORT.md             # Implementation & scientific methodology report
 ├── index.html                      # HTML shell with dual theme favicons & metadata
 ├── netlify.toml                    # Netlify build, esbuild bundler, redirects & headers
@@ -464,7 +467,7 @@ Additional verification checks:
 <a id="license-and-acknowledgements"></a>
 ## 📜 License and Acknowledgements
 
-- **License:** Distributed under the **MIT License** (or compatible open-source license — update as appropriate for your repository).
+- **License:** Distributed under the **[MIT License](./LICENSE)** (also available in-app at `#license`).
 - **Acknowledgements:**
   - **Open-Meteo** & **ECMWF / Copernicus Atmosphere Monitoring Service (CAMS)** for open atmospheric data access.
   - **Berkeley Earth** for publishing the educational PM2.5-to-cigarette equivalence reference.

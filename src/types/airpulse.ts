@@ -12,7 +12,8 @@ export type AppRoute =
   | 'trends'
   | 'forecast'
   | 'methodology'
-  | 'settings';
+  | 'settings'
+  | 'license';
 
 export type AqiCategoryKey =
   | 'good'
