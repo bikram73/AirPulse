@@ -1,9 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import cpcbTableRaw from '../data/cpcb_breakpoints.json' with { type: 'json' };
+import usEpaTableRaw from '../data/us_epa_breakpoints.json' with { type: 'json' };
 
 type BreakpointRow = [cLo: number, cHi: number, iLo: number, iHi: number];
 
@@ -23,13 +19,8 @@ interface BreakpointFile {
   pollutants: Record<string, PollutantTableConfig>;
 }
 
-const cpcbTable: BreakpointFile = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, '../data/cpcb_breakpoints.json'), 'utf-8'),
-);
-
-const usEpaTable: BreakpointFile = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, '../data/us_epa_breakpoints.json'), 'utf-8'),
-);
+const cpcbTable = cpcbTableRaw as unknown as BreakpointFile;
+const usEpaTable = usEpaTableRaw as unknown as BreakpointFile;
 
 export type SupportedStandard = 'cpcb' | 'us_epa';
 
