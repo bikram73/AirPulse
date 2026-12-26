@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Air Quality — AirPulse</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4a456805391cdc9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-base': '#080D18',
+        'on-surface-base': '#F5F7FB',
+        'surface-secondary': '#101827',
+        'on-surface-secondary': '#F5F7FB',
+        'surface-card': '#151F30',
+        'on-surface-card': '#F5F7FB',
+        'surface-elevated': '#1C293B',
+        'on-surface-elevated': '#F5F7FB',
+        'primary': '#20D6A1',
+        'on-primary': '#080D18',
+        'secondary': '#42B8FF',
+        'on-secondary': '#080D18',
+        'text-primary': '#F5F7FB',
+        'text-secondary': '#A4B0C0',
+        'text-muted': '#8D9BB0',
+        'border-subtle': '#29374A',
+        'aqi-good': '#20D6A1',
+        'on-aqi-good': '#080D18',
+        'aqi-satisfactory': '#A3D977',
+        'on-aqi-satisfactory': '#080D18',
+        'aqi-moderate': '#F5B942',
+        'on-aqi-moderate': '#080D18',
+        'aqi-poor': '#FF944D',
+        'on-aqi-poor': '#080D18',
+        'aqi-very-poor': '#FF704F',
+        'on-aqi-very-poor': '#080D18',
+        'aqi-severe': '#E7475D',
+        'on-aqi-severe': '#1A1A1A',
+        'success': '#20D6A1',
+        'on-success': '#080D18',
+        'warning': '#F5B942',
+        'on-warning': '#080D18',
+        'danger': '#FF704F',
+        'on-danger': '#080D18',
+        'critical': '#E7475D',
+        'on-critical': '#1A1A1A',
+        'info': '#42B8FF',
+        'on-info': '#080D18',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html.light-mode body { background-color: #F4F7FB; color: #0F172A; }
+    html.light-mode .bg-surface-base { background-color: #F4F7FB; }
+    html.light-mode .bg-surface-secondary { background-color: #FFFFFF; }
+    html.light-mode .bg-surface-card { background-color: #FFFFFF; }
+    html.light-mode .bg-surface-elevated { background-color: #EDF2F7; }
+    html.light-mode .text-text-primary { color: #0F172A; }
+    html.light-mode .text-text-secondary { color: #475569; }
+    html.light-mode .text-text-muted { color: #64748B; }
+    html.light-mode .border-border-subtle { border-color: #CBD5E1; }
+  </style>
+</head>
+<body class="bg-surface-base text-text-primary font-body antialiased">
+  <div class="min-h-screen flex">
+
+    <!-- Left Sidebar -->
+    <aside id="appSidebar" class="hidden lg:flex w-64 shrink-0 min-h-screen bg-surface-secondary border-r border-border-subtle flex-col justify-between p-gutter-md">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../landing/AirPulseLanding.html" class="flex items-center gap-3 px-2 py-1 rounded">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" stroke="#20D6A1" stroke-width="2.2" stroke-opacity="0.85"></circle>
+            <path d="M9 21C12 16 15 16 17.5 21C20 26 23 26 26 19.5C27.5 16.5 29.5 15 32 15.5" stroke="#20D6A1" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M11 25.5L15 25.5L17.2 21L19.8 28L22.5 17.5L24.8 23.5L29 23.5" stroke="#42B8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M27.5 11.5C29.5 9.5 32.5 9.5 33.5 11.5C32 13.5 29.5 14 27.5 11.5Z" fill="#20D6A1"></path>
+          </svg>
+          <div>
+            <span class="font-headline text-headline-sm text-text-primary block leading-none">AirPulse</span>
+            <span class="text-label-sm text-text-muted">Breathe Smarter</span>
+          </div>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../explore-locations/ExploreLocations.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary/15 text-primary border border-primary/30 font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">explore</span>
+            <span>Explore Locations</span>
+          </a>
+          <a href="../aqi-calculator/AqiCalculator.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calculate</span>
+            <span>AQI Calculator</span>
+          </a>
+          <a href="../cigarette-calculator/CigaretteCalculator.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">science</span>
+            <span>Cigarette Calculator</span>
+          </a>
+          <a href="../compare-locations/CompareLocations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">compare_arrows</span>
+            <span>Compare Locations</span>
+          </a>
+          <a href="../air-quality-trends/AirQualityTrends.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">show_chart</span>
+            <span>Air Quality Trends</span>
+          </a>
+          <a href="../forecast/Forecast.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calendar_today</span>
+            <span>Forecast</span>
+          </a>
+          <a href="../methodology/Methodology.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span>Methodology</span>
+          </a>
+          <a href="../methodology/Methodology.html#settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg transition-colors">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-border-subtle pt-gutter-md flex flex-col gap-gutter-sm">
+        <div class="bg-surface-card border border-border-subtle rounded-md p-3">
+          <span class="text-label-sm font-label text-primary block">Open-Meteo CAMS</span>
+          <span class="text-body-sm text-text-secondary">Global 11km Atmospheric Model</span>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span class="text-body-sm text-text-muted">v2.4.0</span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;light-mode&#39;)" class="inline-flex items-center gap-1.5 text-label-sm font-label text-text-secondary hover:text-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">contrast</span>
+            <span>Theme</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 h-20 bg-surface-secondary/90 backdrop-blur-md border-b border-border-subtle px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">location_on</span>
+          <span class="font-headline text-headline-sm text-text-primary">Bengaluru, Karnataka, India</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="hidden md:inline-flex items-center gap-1.5 text-body-sm text-text-secondary tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-primary"></span> Updated 18:25 IST
+          </span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;light-mode&#39;)" aria-label="Toggle theme" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-card text-text-secondary border border-border-subtle hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm">dark_mode</span>
+          </button>
+          <a href="../overview-dashboard/OverviewDashboard.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface-elevated text-text-primary border border-border-subtle hover:border-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">refresh</span>
+            <span>Refresh</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Page Title -->
+        <div>
+          <h1 class="font-headline text-headline-lg text-text-primary">Explore Air Quality</h1>
+          <p class="text-body-md text-text-secondary">Discover air quality across cities and countries.</p>
+        </div>
+
+        <!-- Main Search + Autocomplete -->
+        <section class="relative">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-4 text-primary text-headline-sm pointer-events-none" aria-hidden="true">search</span>
+            <input id="exploreSearch" type="search" placeholder="Enter a city, area or country..." class="w-full pl-12 pr-4 py-3.5 rounded-md bg-surface-card text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-body-lg">
+          </div>
+          <div id="exploreSuggestions" class="mt-2 bg-surface-card border border-border-subtle rounded-md p-2 grid grid-cols-1 md:grid-cols-4 gap-2">
+            <button type="button" onclick="showLocation(&#39;Bengaluru&#39;, &#39;Karnataka, India&#39;, 168, &#39;Poor&#39;, &#39;bg-aqi-poor text-on-aqi-poor&#39;, 88, 124)" class="flex items-center gap-2.5 p-2.5 rounded-sm bg-surface-elevated hover:border-primary border border-border-subtle text-left">
+              <span class="material-symbols-outlined text-primary" aria-hidden="true">location_on</span>
+              <div>
+                <span class="font-label text-label-md text-text-primary block">Bengaluru</span>
+                <span class="text-body-sm text-text-muted">Karnataka, India</span>
+              </div>
+            </button>
+            <button type="button" onclick="showLocation(&#39;New Delhi&#39;, &#39;Delhi, India&#39;, 284, &#39;Very Poor&#39;, &#39;bg-aqi-very-poor text-on-aqi-very-poor&#39;, 142, 236)" class="flex items-center gap-2.5 p-2.5 rounded-sm bg-surface-secondary hover:border-primary border border-border-subtle text-left">
+              <span class="material-symbols-outlined text-aqi-very-poor" aria-hidden="true">location_on</span>
+              <div>
+                <span class="font-label text-label-md text-text-primary block">New Delhi</span>
+                <span class="text-body-sm text-text-muted">Delhi, India</span>
+              </div>
+            </button>
+            <button type="button" onclick="showLocation(&#39;London&#39;, &#39;England, UK&#39;, 34, &#39;Good&#39;, &#39;bg-aqi-good text-on-aqi-good&#39;, 9.2, 16.4)" class="flex items-center gap-2.5 p-2.5 rounded-sm bg-surface-secondary hover:border-primary border border-border-subtle text-left">
+              <span class="material-symbols-outlined text-aqi-good" aria-hidden="true">location_on</span>
+              <div>
+                <span class="font-label text-label-md text-text-primary block">London</span>
+                <span class="text-body-sm text-text-muted">United Kingdom</span>
+              </div>
+            </button>
+            <button type="button" onclick="showLocation(&#39;Tokyo&#39;, &#39;Kanto, Japan&#39;, 46, &#39;Good&#39;, &#39;bg-aqi-good text-on-aqi-good&#39;, 11.4, 21.0)" class="flex items-center gap-2.5 p-2.5 rounded-sm bg-surface-secondary hover:border-primary border border-border-subtle text-left">
+              <span class="material-symbols-outlined text-aqi-good" aria-hidden="true">location_on</span>
+              <div>
+                <span class="font-label text-label-md text-text-primary block">Tokyo</span>
+                <span class="text-body-sm text-text-muted">Japan</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Map + Selected Location Result Card -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Dark Interactive Map Area -->
+          <div class="lg:col-span-8 relative overflow-hidden bg-surface-secondary border border-border-subtle rounded-lg min-h-96 flex flex-col justify-between p-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCELe6RWOQbLVzt5dYWYbQvTQ61EFKhsvZn6qXsZ5q3XGfVc4gwMDda9M2XdO2VK2izygG0EXbqptMHqeJR3elI3wSz75TIPPaufWQ4FKo-8sSIz98AR3ZqR38Z1Jd3ErJ3YX8_cWqfFZXnH4P7dQtz3_b7x4Qog2NoURzZNeQoKSYdXNFaPnERphQ4v-4FbTboR-W5HMW22Mxw1q5IC7GINFJv-5WVtOerISwHATDflDqJn5foOfciXljy" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-20" data-stitch-original-src="714cc5bf63a26788===../../images/city_skyline_dark.jpg">
+            <div class="absolute inset-0 bg-surface-base/75"></div>
+
+            <!-- Grid overlay + AQI Markers -->
+            <div class="relative z-10 flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-surface-card border border-border-subtle text-label-sm font-label text-text-secondary">Interactive Global AQI Map</span>
+              <div class="flex flex-wrap items-center gap-3 text-label-sm font-label text-text-secondary bg-surface-card/90 px-3 py-1.5 rounded-full border border-border-subtle">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-aqi-good"></span> Good</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-aqi-moderate"></span> Moderate</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-aqi-poor"></span> Poor</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-aqi-very-poor"></span> Very Poor</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-aqi-severe"></span> Severe</span>
+              </div>
+            </div>
+
+            <!-- Simplified SVG World Silhouette & Clickable Markers -->
+            <div class="relative z-10 flex-1 flex items-center justify-center my-4">
+              <div class="relative w-full h-72 bg-surface-card/60 border border-border-subtle rounded-md overflow-hidden">
+                <!-- London Marker -->
+                <button type="button" onclick="showLocation(&#39;London&#39;, &#39;United Kingdom&#39;, 34, &#39;Good&#39;, &#39;bg-aqi-good text-on-aqi-good&#39;, 9.2, 16.4)" class="absolute left-1/3 top-1/4 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-aqi-good text-on-aqi-good font-headline text-label-sm hover:scale-105 transition-transform">
+                  <span>London • 34</span>
+                </button>
+                <!-- New Delhi Marker -->
+                <button type="button" onclick="showLocation(&#39;New Delhi&#39;, &#39;India&#39;, 284, &#39;Very Poor&#39;, &#39;bg-aqi-very-poor text-on-aqi-very-poor&#39;, 142, 236)" class="absolute left-2/3 top-1/3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-aqi-very-poor text-on-aqi-very-poor font-headline text-label-sm hover:scale-105 transition-transform">
+                  <span>Delhi • 284</span>
+                </button>
+                <!-- Bengaluru Marker -->
+                <button type="button" onclick="showLocation(&#39;Bengaluru&#39;, &#39;India&#39;, 168, &#39;Poor&#39;, &#39;bg-aqi-poor text-on-aqi-poor&#39;, 88, 124)" class="absolute left-2/3 top-2/3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-aqi-poor text-on-aqi-poor font-headline text-label-sm ring-2 ring-text-primary hover:scale-105 transition-transform">
+                  <span>Bengaluru • 168</span>
+                </button>
+                <!-- Tokyo Marker -->
+                <button type="button" onclick="showLocation(&#39;Tokyo&#39;, &#39;Japan&#39;, 46, &#39;Good&#39;, &#39;bg-aqi-good text-on-aqi-good&#39;, 11.4, 21.0)" class="absolute right-12 top-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-aqi-good text-on-aqi-good font-headline text-label-sm hover:scale-105 transition-transform">
+                  <span>Tokyo • 46</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="relative z-10 text-body-sm text-text-muted">Click any station marker to inspect AQI and cigarette-equivalent exposure.</div>
+          </div>
+
+          <!-- Location Result Card -->
+          <article class="lg:col-span-4 relative overflow-hidden bg-surface-card border border-border-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBfMlSjwtq4zkg-7njbH-2UpAvVrDHSqnh7VA2UOnBTxQ313XnwG2jv-6labRu9lB-YOatVyTYnIK243A9beOn93U8cE45X2XehsqZyh8pD_3p17LTiDjLmRaXTtw8hNs5wNhLBpIUbzD6zGvKf_XxnAqYGqc3aDIhIlqlyAy2e4qkDoOc8higlbVHos-bDPLpabHhdemms6bhPcS-dIaGIKqd1JivJjXeLJRGL8dgNwEAOnhoiEJNmqcc" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-20" data-stitch-original-src="1badff11d16b532d===../../images/cigarette_aqi_bg.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface-base/95 via-surface-card/90 to-surface-card/85"></div>
+
+            <div class="relative z-10 flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 id="resCity" class="font-headline text-headline-md text-text-primary">Bengaluru</h2>
+                  <p id="resCountry" class="text-body-sm text-text-secondary">Karnataka, India</p>
+                </div>
+                <span id="resBadge" class="px-3 py-1 rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-sm">Poor</span>
+              </div>
+
+              <div class="bg-surface-secondary/90 border border-border-subtle rounded-md p-gutter-md flex items-center justify-between">
+                <span class="text-body-sm text-text-secondary">US AQI</span>
+                <span id="resAqi" class="font-headline text-display-lg text-text-primary tabular-nums">168</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="bg-surface-secondary/90 border border-border-subtle rounded-md p-3">
+                  <span class="text-label-sm text-text-muted block">PM2.5</span>
+                  <span id="resPm25" class="font-headline text-headline-sm text-text-primary tabular-nums">88.0 µg/m³</span>
+                </div>
+                <div class="bg-surface-secondary/90 border border-border-subtle rounded-md p-3">
+                  <span class="text-label-sm text-text-muted block">PM10</span>
+                  <span id="resPm10" class="font-headline text-headline-sm text-text-primary tabular-nums">124.0 µg/m³</span>
+                </div>
+              </div>
+
+              <div class="bg-surface-secondary/90 border border-primary/40 rounded-md p-3.5 flex items-center justify-between">
+                <span class="text-body-sm text-text-secondary">Est. cigarettes/day</span>
+                <span id="resCigs" class="font-headline text-headline-md text-primary tabular-nums">4.0</span>
+              </div>
+
+              <span class="text-body-sm text-text-muted tabular-nums">Timestamp: Dec 26, 2026 • 18:25 IST</span>
+            </div>
+
+            <div class="relative z-10 flex flex-col gap-2 pt-gutter-sm border-t border-border-subtle">
+              <a href="../compare-locations/CompareLocations.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">compare_arrows</span>
+                <span>Add to Comparison</span>
+              </a>
+              <a href="../overview-dashboard/OverviewDashboard.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated text-text-primary border border-border-subtle hover:border-primary font-label text-label-md">
+                <span>Open Full Dashboard</span>
+              </a>
+            </div>
+          </article>
+        </section>
+
+        <!-- Recent Searches -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 class="font-headline text-headline-sm text-text-primary">Recent Searches</h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="showLocation(&#39;Bengaluru&#39;, &#39;Karnataka, India&#39;, 168, &#39;Poor&#39;, &#39;bg-aqi-poor text-on-aqi-poor&#39;, 88, 124)" class="px-3.5 py-1.5 rounded-full bg-surface-card border border-border-subtle hover:border-primary text-body-sm text-text-secondary">Bengaluru, India</button>
+            <button type="button" onclick="showLocation(&#39;New Delhi&#39;, &#39;Delhi, India&#39;, 284, &#39;Very Poor&#39;, &#39;bg-aqi-very-poor text-on-aqi-very-poor&#39;, 142, 236)" class="px-3.5 py-1.5 rounded-full bg-surface-card border border-border-subtle hover:border-primary text-body-sm text-text-secondary">New Delhi, India</button>
+            <button type="button" onclick="showLocation(&#39;London&#39;, &#39;United Kingdom&#39;, 34, &#39;Good&#39;, &#39;bg-aqi-good text-on-aqi-good&#39;, 9.2, 16.4)" class="px-3.5 py-1.5 rounded-full bg-surface-card border border-border-subtle hover:border-primary text-body-sm text-text-secondary">London, UK</button>
+            <button type="button" onclick="showLocation(&#39;Tokyo&#39;, &#39;Japan&#39;, 46, &#39;Good&#39;, &#39;bg-aqi-good text-on-aqi-good&#39;, 11.4, 21.0)" class="px-3.5 py-1.5 rounded-full bg-surface-card border border-border-subtle hover:border-primary text-body-sm text-text-secondary">Tokyo, Japan</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function showLocation(city, country, aqi, cat, badgeCls, pm25, pm10) {
+      document.getElementById('resCity').textContent = city;
+      document.getElementById('resCountry').textContent = country;
+      document.getElementById('resAqi').textContent = aqi;
+      var badge = document.getElementById('resBadge');
+      badge.textContent = cat;
+      badge.className = 'px-3 py-1 rounded-full font-label text-label-sm ' + badgeCls;
+      document.getElementById('resPm25').textContent = pm25.toFixed(1) + ' µg/m³';
+      document.getElementById('resPm10').textContent = pm10.toFixed(1) + ' µg/m³';
+      document.getElementById('resCigs').textContent = (pm25 / 22).toFixed(1);
+    }
+  </script>
+
+
+</body></html>

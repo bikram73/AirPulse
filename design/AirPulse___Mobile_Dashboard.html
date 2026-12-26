@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AirPulse Mobile — Air Quality Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4a456805391cdc9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-base': '#080D18',
+        'on-surface-base': '#F5F7FB',
+        'surface-secondary': '#101827',
+        'on-surface-secondary': '#F5F7FB',
+        'surface-card': '#151F30',
+        'on-surface-card': '#F5F7FB',
+        'surface-elevated': '#1C293B',
+        'on-surface-elevated': '#F5F7FB',
+        'primary': '#20D6A1',
+        'on-primary': '#080D18',
+        'secondary': '#42B8FF',
+        'on-secondary': '#080D18',
+        'text-primary': '#F5F7FB',
+        'text-secondary': '#A4B0C0',
+        'text-muted': '#8D9BB0',
+        'border-subtle': '#29374A',
+        'aqi-good': '#20D6A1',
+        'on-aqi-good': '#080D18',
+        'aqi-satisfactory': '#A3D977',
+        'on-aqi-satisfactory': '#080D18',
+        'aqi-moderate': '#F5B942',
+        'on-aqi-moderate': '#080D18',
+        'aqi-poor': '#FF944D',
+        'on-aqi-poor': '#080D18',
+        'aqi-very-poor': '#FF704F',
+        'on-aqi-very-poor': '#080D18',
+        'aqi-severe': '#E7475D',
+        'on-aqi-severe': '#1A1A1A',
+        'success': '#20D6A1',
+        'on-success': '#080D18',
+        'warning': '#F5B942',
+        'on-warning': '#080D18',
+        'danger': '#FF704F',
+        'on-danger': '#080D18',
+        'critical': '#E7475D',
+        'on-critical': '#1A1A1A',
+        'info': '#42B8FF',
+        'on-info': '#080D18',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-base text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col pb-20">
+
+    <!-- Mobile Top Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-surface-secondary/95 backdrop-blur-md border-b border-border-subtle px-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" stroke="#20D6A1" stroke-width="2.2"></circle>
+          <path d="M9 21C12 16 15 16 17.5 21C20 26 23 26 26 19.5C27.5 16.5 29.5 15 32 15.5" stroke="#20D6A1" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 25.5L15 25.5L17.2 21L19.8 28L22.5 17.5L24.8 23.5L29 23.5" stroke="#42B8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="font-headline text-headline-sm text-text-primary">AirPulse</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-body-sm text-text-secondary truncate max-w-32">Bengaluru, IN</span>
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+      </div>
+    </header>
+
+    <!-- Mobile Content -->
+    <main class="flex-1 p-4 flex flex-col gap-4">
+      <!-- Touch-friendly Search -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3.5 text-text-muted text-body-lg pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Search city, area or country..." class="w-full pl-10 pr-4 py-3 rounded-md bg-surface-card text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary text-body-md">
+      </div>
+
+      <!-- Main AQI Card -->
+      <article class="relative overflow-hidden bg-surface-card border border-border-subtle rounded-lg p-5 flex flex-col gap-4">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBEYQxJIGrKXyAB0oTDmYZOnbWOPWQloTjljFgM2XBl5dMuQ3YF3SXLTELfvHsEA8iA8K1G1H8G3xSMt3oW5yCTp9Ljatd6OG0wB236w5-q-_yfIcMakbkJFBH6xI6ZgrkB6h9XDhD6vgmJpTmwFm_rxFlB-_F78VG5qsMPemaQfOkdCOBecUbCxJ3G462VTRMrjAHn6o62QXE5Lavh2s-YutBPOWGbMPYMhJI1yb5EyQbw9ihHxPCkoJD_4uFJVHoc4w" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-15" data-stitch-original-src="50150c8aaf277fb2===../../images/airpulse_hero_atmosphere.jpg">
+        <div class="relative z-10 flex items-center justify-between">
+          <div>
+            <span class="text-label-sm text-text-secondary block">US EPA AQI</span>
+            <h1 class="font-headline text-headline-md text-text-primary">Bengaluru</h1>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-sm">Poor</span>
+        </div>
+
+        <div class="relative z-10 flex items-center justify-between gap-4">
+          <p class="font-headline text-display-xl-mobile text-text-primary tabular-nums">168</p>
+          <div class="text-right text-body-sm text-text-secondary">
+            <span class="block">Dominant: <strong class="text-aqi-poor">PM2.5</strong></span>
+            <span class="tabular-nums">Updated 18:25 IST</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Signature Cigarette Equivalence Card with Background Image -->
+      <article class="relative overflow-hidden bg-surface-card border border-primary/40 rounded-lg p-5 flex flex-col gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBfMlSjwtq4zkg-7njbH-2UpAvVrDHSqnh7VA2UOnBTxQ313XnwG2jv-6labRu9lB-YOatVyTYnIK243A9beOn93U8cE45X2XehsqZyh8pD_3p17LTiDjLmRaXTtw8hNs5wNhLBpIUbzD6zGvKf_XxnAqYGqc3aDIhIlqlyAy2e4qkDoOc8higlbVHos-bDPLpabHhdemms6bhPcS-dIaGIKqd1JivJjXeLJRGL8dgNwEAOnhoiEJNmqcc" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-35" data-stitch-original-src="1badff11d16b532d===../../images/cigarette_aqi_bg.jpg">
+        <div class="absolute inset-0 bg-gradient-to-t from-surface-base/95 via-surface-card/85 to-surface-card/75"></div>
+
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="text-label-md font-label text-primary">Cigarette Equivalence</span>
+          <span class="font-mono text-body-sm text-secondary">PM2.5 / 22</span>
+        </div>
+        <div class="relative z-10">
+          <p class="font-headline text-display-lg-mobile text-primary tabular-nums leading-none">4.0</p>
+          <p class="text-body-sm text-text-primary mt-1">Estimated cigarette-equivalents/day (88 µg/m³)</p>
+        </div>
+        <p class="relative z-10 text-body-sm text-text-muted">Educational particulate exposure comparison, not medical equivalence.</p>
+      </article>
+
+      <!-- 2x3 Pollutant Grid -->
+      <section class="grid grid-cols-2 gap-3">
+        <div class="bg-surface-card border border-border-subtle rounded-lg p-3.5">
+          <span class="text-label-sm text-text-secondary block">PM2.5</span>
+          <strong class="font-headline text-headline-sm text-text-primary tabular-nums">88.0 µg/m³</strong>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-lg p-3.5">
+          <span class="text-label-sm text-text-secondary block">PM10</span>
+          <strong class="font-headline text-headline-sm text-text-primary tabular-nums">124.0 µg/m³</strong>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-lg p-3.5">
+          <span class="text-label-sm text-text-secondary block">CO</span>
+          <strong class="font-headline text-headline-sm text-text-primary tabular-nums">540 µg/m³</strong>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-lg p-3.5">
+          <span class="text-label-sm text-text-secondary block">NO2</span>
+          <strong class="font-headline text-headline-sm text-text-primary tabular-nums">38.4 µg/m³</strong>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-lg p-3.5">
+          <span class="text-label-sm text-text-secondary block">SO2</span>
+          <strong class="font-headline text-headline-sm text-text-primary tabular-nums">12.1 µg/m³</strong>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-lg p-3.5">
+          <span class="text-label-sm text-text-secondary block">O3</span>
+          <strong class="font-headline text-headline-sm text-text-primary tabular-nums">64.2 µg/m³</strong>
+        </div>
+      </section>
+
+      <!-- Compact Trend Chart -->
+      <article class="bg-surface-card border border-border-subtle rounded-lg p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-sm text-text-primary">24H AQI Trend</h2>
+          <span class="text-label-sm text-primary">Bengaluru</span>
+        </div>
+        <svg viewBox="0 0 340 110" class="w-full h-28">
+          <line x1="10" y1="30" x2="330" y2="30" stroke="#29374A" stroke-dasharray="4 4"></line>
+          <line x1="10" y1="80" x2="330" y2="80" stroke="#29374A"></line>
+          <path d="M 10 60 C 80 50, 140 42, 200 52 C 260 62, 295 36, 330 40" fill="none" stroke="#FF944D" stroke-width="2.5"></path>
+          <path d="M 10 74 C 80 68, 140 62, 200 68 C 260 72, 295 56, 330 58" fill="none" stroke="#20D6A1" stroke-width="2.5"></path>
+        </svg>
+      </article>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 left-0 right-0 z-40 h-16 bg-surface-secondary border-t border-border-subtle grid grid-cols-4">
+      <a href="../overview-dashboard/OverviewDashboard.html" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">dashboard</span>
+        <span class="text-label-sm">Overview</span>
+      </a>
+      <a href="../explore-locations/ExploreLocations.html" class="flex flex-col items-center justify-center gap-0.5 text-text-secondary">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">explore</span>
+        <span class="text-label-sm">Explore</span>
+      </a>
+      <a href="../cigarette-calculator/CigaretteCalculator.html" class="flex flex-col items-center justify-center gap-0.5 text-text-secondary">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">science</span>
+        <span class="text-label-sm">Cigarette</span>
+      </a>
+      <a href="../compare-locations/CompareLocations.html" class="flex flex-col items-center justify-center gap-0.5 text-text-secondary">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">compare_arrows</span>
+        <span class="text-label-sm">Compare</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

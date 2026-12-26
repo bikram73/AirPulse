@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Quality Trends — AirPulse</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4a456805391cdc9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-base': '#080D18',
+        'on-surface-base': '#F5F7FB',
+        'surface-secondary': '#101827',
+        'on-surface-secondary': '#F5F7FB',
+        'surface-card': '#151F30',
+        'on-surface-card': '#F5F7FB',
+        'surface-elevated': '#1C293B',
+        'on-surface-elevated': '#F5F7FB',
+        'primary': '#20D6A1',
+        'on-primary': '#080D18',
+        'secondary': '#42B8FF',
+        'on-secondary': '#080D18',
+        'text-primary': '#F5F7FB',
+        'text-secondary': '#A4B0C0',
+        'text-muted': '#8D9BB0',
+        'border-subtle': '#29374A',
+        'aqi-good': '#20D6A1',
+        'on-aqi-good': '#080D18',
+        'aqi-satisfactory': '#A3D977',
+        'on-aqi-satisfactory': '#080D18',
+        'aqi-moderate': '#F5B942',
+        'on-aqi-moderate': '#080D18',
+        'aqi-poor': '#FF944D',
+        'on-aqi-poor': '#080D18',
+        'aqi-very-poor': '#FF704F',
+        'on-aqi-very-poor': '#080D18',
+        'aqi-severe': '#E7475D',
+        'on-aqi-severe': '#1A1A1A',
+        'success': '#20D6A1',
+        'on-success': '#080D18',
+        'warning': '#F5B942',
+        'on-warning': '#080D18',
+        'danger': '#FF704F',
+        'on-danger': '#080D18',
+        'critical': '#E7475D',
+        'on-critical': '#1A1A1A',
+        'info': '#42B8FF',
+        'on-info': '#080D18',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html.light-mode body { background-color: #F4F7FB; color: #0F172A; }
+    html.light-mode .bg-surface-base { background-color: #F4F7FB; }
+    html.light-mode .bg-surface-secondary { background-color: #FFFFFF; }
+    html.light-mode .bg-surface-card { background-color: #FFFFFF; }
+    html.light-mode .bg-surface-elevated { background-color: #EDF2F7; }
+    html.light-mode .text-text-primary { color: #0F172A; }
+    html.light-mode .text-text-secondary { color: #475569; }
+    html.light-mode .text-text-muted { color: #64748B; }
+    html.light-mode .border-border-subtle { border-color: #CBD5E1; }
+  </style>
+</head>
+<body class="bg-surface-base text-text-primary font-body antialiased">
+  <div class="min-h-screen flex">
+
+    <!-- Left Sidebar -->
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-screen bg-surface-secondary border-r border-border-subtle flex-col justify-between p-gutter-md">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../landing/AirPulseLanding.html" class="flex items-center gap-3 px-2 py-1 rounded">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" stroke="#20D6A1" stroke-width="2.2" stroke-opacity="0.85"></circle>
+            <path d="M9 21C12 16 15 16 17.5 21C20 26 23 26 26 19.5C27.5 16.5 29.5 15 32 15.5" stroke="#20D6A1" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M11 25.5L15 25.5L17.2 21L19.8 28L22.5 17.5L24.8 23.5L29 23.5" stroke="#42B8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M27.5 11.5C29.5 9.5 32.5 9.5 33.5 11.5C32 13.5 29.5 14 27.5 11.5Z" fill="#20D6A1"></path>
+          </svg>
+          <div>
+            <span class="font-headline text-headline-sm text-text-primary block leading-none">AirPulse</span>
+            <span class="text-label-sm text-text-muted">Breathe Smarter</span>
+          </div>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../explore-locations/ExploreLocations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">explore</span>
+            <span>Explore Locations</span>
+          </a>
+          <a href="../aqi-calculator/AqiCalculator.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calculate</span>
+            <span>AQI Calculator</span>
+          </a>
+          <a href="../cigarette-calculator/CigaretteCalculator.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">science</span>
+            <span>Cigarette Calculator</span>
+          </a>
+          <a href="../compare-locations/CompareLocations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">compare_arrows</span>
+            <span>Compare Locations</span>
+          </a>
+          <a href="../air-quality-trends/AirQualityTrends.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary/15 text-primary border border-primary/30 font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">show_chart</span>
+            <span>Air Quality Trends</span>
+          </a>
+          <a href="../forecast/Forecast.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calendar_today</span>
+            <span>Forecast</span>
+          </a>
+          <a href="../methodology/Methodology.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span>Methodology</span>
+          </a>
+          <a href="../methodology/Methodology.html#settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-border-subtle pt-gutter-md flex flex-col gap-gutter-sm">
+        <div class="bg-surface-card border border-border-subtle rounded-md p-3">
+          <span class="text-label-sm font-label text-primary block">Open-Meteo CAMS</span>
+          <span class="text-body-sm text-text-secondary">Global 11km Atmospheric Model</span>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span class="text-body-sm text-text-muted">v2.4.0</span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;light-mode&#39;)" class="inline-flex items-center gap-1.5 text-label-sm font-label text-text-secondary hover:text-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">contrast</span>
+            <span>Theme</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 h-20 bg-surface-secondary/90 backdrop-blur-md border-b border-border-subtle px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">location_on</span>
+          <span class="font-headline text-headline-sm text-text-primary">Bengaluru, Karnataka, India</span>
+        </div>
+        <button type="button" onclick="document.documentElement.classList.toggle(&#39;light-mode&#39;)" aria-label="Toggle theme" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-card text-text-secondary border border-border-subtle hover:text-primary">
+          <span class="material-symbols-outlined text-headline-sm">dark_mode</span>
+        </button>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary">Air Quality Trends</h1>
+            <p class="text-body-md text-text-secondary">Analyze changes in particulate matter and pollution over time.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-md bg-surface-card border border-border-subtle text-body-sm text-text-secondary inline-flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+            CAMS Model-Based Historical Series (vs. Ground Station)
+          </span>
+        </div>
+
+        <!-- Filters -->
+        <section class="bg-surface-card border border-border-subtle rounded-lg p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-text-muted">Location</span>
+            <select class="px-3 py-2 rounded-md bg-surface-secondary text-text-primary border border-border-subtle text-body-md">
+              <option>Bengaluru, India</option>
+              <option>New Delhi, India</option>
+              <option>London, UK</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-text-muted">Primary Series</span>
+            <select class="px-3 py-2 rounded-md bg-surface-secondary text-text-primary border border-border-subtle text-body-md">
+              <option>All Metrics (PM2.5, PM10, AQI, Cigarettes)</option>
+              <option>PM2.5 Only</option>
+              <option>PM10 Only</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-text-muted">Date Range</span>
+            <select class="px-3 py-2 rounded-md bg-surface-secondary text-text-primary border border-border-subtle text-body-md">
+              <option>Last 7 Days (Hourly)</option>
+              <option>Last 48 Hours</option>
+              <option>Last 24 Hours</option>
+            </select>
+          </label>
+        </section>
+
+        <!-- 4 Smooth Line Charts -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <article class="bg-surface-card border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-text-primary">1. PM2.5 Hourly Trend</h2>
+              <span class="text-label-sm text-primary font-mono">µg/m³</span>
+            </div>
+            <svg viewBox="0 0 480 160" class="w-full h-40">
+              <line x1="30" y1="30" x2="465" y2="30" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="80" x2="465" y2="80" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="130" x2="465" y2="130" stroke="#29374A"></line>
+              <path d="M 30 98 C 90 85, 140 60, 200 72 C 260 84, 320 48, 380 54 C 420 58, 445 64, 465 62" fill="none" stroke="#20D6A1" stroke-width="2.5"></path>
+              <text x="30" y="150" fill="#738197" font-size="11">Dec 20</text>
+              <text x="235" y="150" fill="#738197" font-size="11">Dec 23</text>
+              <text x="430" y="150" fill="#738197" font-size="11">Dec 26</text>
+            </svg>
+          </article>
+
+          <article class="bg-surface-card border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-text-primary">2. PM10 Hourly Trend</h2>
+              <span class="text-label-sm text-secondary font-mono">µg/m³</span>
+            </div>
+            <svg viewBox="0 0 480 160" class="w-full h-40">
+              <line x1="30" y1="30" x2="465" y2="30" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="80" x2="465" y2="80" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="130" x2="465" y2="130" stroke="#29374A"></line>
+              <path d="M 30 88 C 90 78, 140 52, 200 66 C 260 76, 320 40, 380 48 C 420 52, 445 58, 465 55" fill="none" stroke="#42B8FF" stroke-width="2.5"></path>
+              <text x="30" y="150" fill="#738197" font-size="11">Dec 20</text>
+              <text x="235" y="150" fill="#738197" font-size="11">Dec 23</text>
+              <text x="430" y="150" fill="#738197" font-size="11">Dec 26</text>
+            </svg>
+          </article>
+
+          <article class="bg-surface-card border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-text-primary">3. US AQI Trend</h2>
+              <span class="text-label-sm text-aqi-poor font-mono">0–500</span>
+            </div>
+            <svg viewBox="0 0 480 160" class="w-full h-40">
+              <line x1="30" y1="30" x2="465" y2="30" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="80" x2="465" y2="80" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="130" x2="465" y2="130" stroke="#29374A"></line>
+              <path d="M 30 92 C 90 80, 140 58, 200 70 C 260 82, 320 44, 380 50 C 420 54, 445 60, 465 58" fill="none" stroke="#FF944D" stroke-width="2.5"></path>
+              <text x="30" y="150" fill="#738197" font-size="11">Dec 20</text>
+              <text x="235" y="150" fill="#738197" font-size="11">Dec 23</text>
+              <text x="430" y="150" fill="#738197" font-size="11">Dec 26</text>
+            </svg>
+          </article>
+
+          <article class="relative overflow-hidden bg-surface-card border border-primary/40 rounded-lg p-gutter-lg flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBfMlSjwtq4zkg-7njbH-2UpAvVrDHSqnh7VA2UOnBTxQ313XnwG2jv-6labRu9lB-YOatVyTYnIK243A9beOn93U8cE45X2XehsqZyh8pD_3p17LTiDjLmRaXTtw8hNs5wNhLBpIUbzD6zGvKf_XxnAqYGqc3aDIhIlqlyAy2e4qkDoOc8higlbVHos-bDPLpabHhdemms6bhPcS-dIaGIKqd1JivJjXeLJRGL8dgNwEAOnhoiEJNmqcc" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-15" data-stitch-original-src="1badff11d16b532d===../../images/cigarette_aqi_bg.jpg">
+            <div class="relative z-10 flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-text-primary">4. Cigarette-Equivalent Trend</h2>
+              <span class="text-label-sm text-primary font-mono">cigs/day</span>
+            </div>
+            <svg viewBox="0 0 480 160" class="relative z-10 w-full h-40">
+              <line x1="30" y1="30" x2="465" y2="30" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="80" x2="465" y2="80" stroke="#29374A" stroke-dasharray="4 4"></line>
+              <line x1="30" y1="130" x2="465" y2="130" stroke="#29374A"></line>
+              <path d="M 30 98 C 90 85, 140 60, 200 72 C 260 84, 320 48, 380 54 C 420 58, 445 64, 465 62" fill="none" stroke="#20D6A1" stroke-width="2.5"></path>
+              <text x="30" y="150" fill="#738197" font-size="11">Dec 20</text>
+              <text x="235" y="150" fill="#738197" font-size="11">Dec 23</text>
+              <text x="430" y="150" fill="#738197" font-size="11">Dec 26</text>
+            </svg>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

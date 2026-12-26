@@ -1,0 +1,6 @@
+{
+  "name": "AirPulse",
+  "description": "Air quality intelligence suite with live Open-Meteo CAMS data, US EPA and India CPCB AQI calculators, cigarette equivalence modeling, multi-city comparisons, trends, and 6-day forecasts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

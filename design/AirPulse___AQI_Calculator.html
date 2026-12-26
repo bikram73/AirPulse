@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AQI Calculator — AirPulse</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4a456805391cdc9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-base': '#080D18',
+        'on-surface-base': '#F5F7FB',
+        'surface-secondary': '#101827',
+        'on-surface-secondary': '#F5F7FB',
+        'surface-card': '#151F30',
+        'on-surface-card': '#F5F7FB',
+        'surface-elevated': '#1C293B',
+        'on-surface-elevated': '#F5F7FB',
+        'primary': '#20D6A1',
+        'on-primary': '#080D18',
+        'secondary': '#42B8FF',
+        'on-secondary': '#080D18',
+        'text-primary': '#F5F7FB',
+        'text-secondary': '#A4B0C0',
+        'text-muted': '#8D9BB0',
+        'border-subtle': '#29374A',
+        'aqi-good': '#20D6A1',
+        'on-aqi-good': '#080D18',
+        'aqi-satisfactory': '#A3D977',
+        'on-aqi-satisfactory': '#080D18',
+        'aqi-moderate': '#F5B942',
+        'on-aqi-moderate': '#080D18',
+        'aqi-poor': '#FF944D',
+        'on-aqi-poor': '#080D18',
+        'aqi-very-poor': '#FF704F',
+        'on-aqi-very-poor': '#080D18',
+        'aqi-severe': '#E7475D',
+        'on-aqi-severe': '#1A1A1A',
+        'success': '#20D6A1',
+        'on-success': '#080D18',
+        'warning': '#F5B942',
+        'on-warning': '#080D18',
+        'danger': '#FF704F',
+        'on-danger': '#080D18',
+        'critical': '#E7475D',
+        'on-critical': '#1A1A1A',
+        'info': '#42B8FF',
+        'on-info': '#080D18',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html.light-mode body { background-color: #F4F7FB; color: #0F172A; }
+    html.light-mode .bg-surface-base { background-color: #F4F7FB; }
+    html.light-mode .bg-surface-secondary { background-color: #FFFFFF; }
+    html.light-mode .bg-surface-card { background-color: #FFFFFF; }
+    html.light-mode .bg-surface-elevated { background-color: #EDF2F7; }
+    html.light-mode .text-text-primary { color: #0F172A; }
+    html.light-mode .text-text-secondary { color: #475569; }
+    html.light-mode .text-text-muted { color: #64748B; }
+    html.light-mode .border-border-subtle { border-color: #CBD5E1; }
+  </style>
+</head>
+<body class="bg-surface-base text-text-primary font-body antialiased">
+  <div class="min-h-screen flex">
+
+    <!-- Left Sidebar -->
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-screen bg-surface-secondary border-r border-border-subtle flex-col justify-between p-gutter-md">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../landing/AirPulseLanding.html" class="flex items-center gap-3 px-2 py-1 rounded">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" stroke="#20D6A1" stroke-width="2.2" stroke-opacity="0.85"></circle>
+            <path d="M9 21C12 16 15 16 17.5 21C20 26 23 26 26 19.5C27.5 16.5 29.5 15 32 15.5" stroke="#20D6A1" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M11 25.5L15 25.5L17.2 21L19.8 28L22.5 17.5L24.8 23.5L29 23.5" stroke="#42B8FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M27.5 11.5C29.5 9.5 32.5 9.5 33.5 11.5C32 13.5 29.5 14 27.5 11.5Z" fill="#20D6A1"></path>
+          </svg>
+          <div>
+            <span class="font-headline text-headline-sm text-text-primary block leading-none">AirPulse</span>
+            <span class="text-label-sm text-text-muted">Breathe Smarter</span>
+          </div>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../overview-dashboard/OverviewDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="../explore-locations/ExploreLocations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">explore</span>
+            <span>Explore Locations</span>
+          </a>
+          <a href="../aqi-calculator/AqiCalculator.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary/15 text-primary border border-primary/30 font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calculate</span>
+            <span>AQI Calculator</span>
+          </a>
+          <a href="../cigarette-calculator/CigaretteCalculator.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">science</span>
+            <span>Cigarette Calculator</span>
+          </a>
+          <a href="../compare-locations/CompareLocations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">compare_arrows</span>
+            <span>Compare Locations</span>
+          </a>
+          <a href="../air-quality-trends/AirQualityTrends.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">show_chart</span>
+            <span>Air Quality Trends</span>
+          </a>
+          <a href="../forecast/Forecast.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calendar_today</span>
+            <span>Forecast</span>
+          </a>
+          <a href="../methodology/Methodology.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">menu_book</span>
+            <span>Methodology</span>
+          </a>
+          <a href="../methodology/Methodology.html#settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-text-secondary hover:text-text-primary hover:bg-surface-elevated font-label text-label-lg">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-border-subtle pt-gutter-md flex flex-col gap-gutter-sm">
+        <div class="bg-surface-card border border-border-subtle rounded-md p-3">
+          <span class="text-label-sm font-label text-primary block">Open-Meteo CAMS</span>
+          <span class="text-body-sm text-text-secondary">Global 11km Atmospheric Model</span>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span class="text-body-sm text-text-muted">v2.4.0</span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;light-mode&#39;)" class="inline-flex items-center gap-1.5 text-label-sm font-label text-text-secondary hover:text-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">contrast</span>
+            <span>Theme</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 h-20 bg-surface-secondary/90 backdrop-blur-md border-b border-border-subtle px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">location_on</span>
+          <span class="font-headline text-headline-sm text-text-primary">Bengaluru, Karnataka, India</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;light-mode&#39;)" aria-label="Toggle theme" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-card text-text-secondary border border-border-subtle hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm">dark_mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary">AQI Calculator</h1>
+            <p class="text-body-md text-text-secondary">Understand air-quality levels using recognized AQI standards.</p>
+          </div>
+
+          <!-- Standard Segmented Control -->
+          <div role="tablist" aria-label="AQI Standard" class="inline-flex items-center p-1 rounded bg-surface-secondary border border-border-subtle gap-1 self-start">
+            <button type="button" onclick="setStandard(&#39;US EPA&#39;, this)" class="std-btn px-4 py-2 rounded-sm bg-primary text-on-primary font-label text-label-md">US EPA</button>
+            <button type="button" onclick="setStandard(&#39;India CPCB&#39;, this)" class="std-btn px-4 py-2 rounded-sm text-text-secondary hover:text-text-primary font-label text-label-md">India CPCB</button>
+          </div>
+        </div>
+
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left: 6 Pollutant Inputs -->
+          <div class="lg:col-span-6 bg-surface-card border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-text-primary">Pollutant Concentrations</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-text-secondary">PM2.5 (µg/m³)</span>
+                <input id="inPm25" type="number" min="0" value="88" oninput="computeAqi()" class="px-3.5 py-2.5 rounded-md bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary font-headline tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-text-secondary">PM10 (µg/m³)</span>
+                <input id="inPm10" type="number" min="0" value="124" oninput="computeAqi()" class="px-3.5 py-2.5 rounded-md bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary font-headline tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-text-secondary">NO2 (µg/m³)</span>
+                <input id="inNo2" type="number" min="0" value="38" oninput="computeAqi()" class="px-3.5 py-2.5 rounded-md bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary font-headline tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-text-secondary">SO2 (µg/m³)</span>
+                <input id="inSo2" type="number" min="0" value="12" oninput="computeAqi()" class="px-3.5 py-2.5 rounded-md bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary font-headline tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-text-secondary">CO (µg/m³)</span>
+                <input id="inCo" type="number" min="0" value="540" oninput="computeAqi()" class="px-3.5 py-2.5 rounded-md bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary font-headline tabular-nums">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-text-secondary">O3 (µg/m³)</span>
+                <input id="inO3" type="number" min="0" value="64" oninput="computeAqi()" class="px-3.5 py-2.5 rounded-md bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary font-headline tabular-nums">
+              </label>
+            </div>
+
+            <div class="bg-surface-secondary border border-border-subtle rounded-md p-3.5 flex items-start gap-2.5 text-body-sm text-text-secondary">
+              <span class="material-symbols-outlined text-info text-body-lg shrink-0" aria-hidden="true">info</span>
+              <span>Valid official AQI requires non-negative concentrations and at least PM2.5 or PM10 plus two gaseous pollutants for CPCB.</span>
+            </div>
+          </div>
+
+          <!-- Right: Result Card -->
+          <div class="lg:col-span-6 bg-surface-card border border-border-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span id="calcStdLabel" class="text-label-md font-label text-primary block">US EPA Standard</span>
+                <h2 class="font-headline text-headline-md text-text-primary">Calculated AQI</h2>
+              </div>
+              <span id="calcCatBadge" class="px-3.5 py-1.5 rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-md">Poor</span>
+            </div>
+
+            <div class="bg-surface-secondary border border-border-subtle rounded-md p-gutter-lg flex items-center justify-between">
+              <div>
+                <p id="calcAqiNum" class="font-headline text-display-xl text-text-primary tabular-nums leading-none">168</p>
+                <span class="text-body-sm text-text-secondary mt-2 block">Dominant Pollutant: <strong id="calcDom" class="text-aqi-poor font-headline">PM2.5</strong></span>
+              </div>
+              <div class="text-right">
+                <span class="text-label-sm text-text-muted block">Scale</span>
+                <span class="font-headline text-headline-sm text-text-primary">0 – 500</span>
+              </div>
+            </div>
+
+            <!-- Visual AQI Scale -->
+            <div class="flex flex-col gap-2">
+              <span class="text-label-md font-label text-text-secondary">Visual AQI Scale</span>
+              <div class="grid grid-cols-6 h-3 rounded-full overflow-hidden">
+                <div class="bg-aqi-good" title="Good (0-50)"></div>
+                <div class="bg-aqi-satisfactory" title="Satisfactory (51-100)"></div>
+                <div class="bg-aqi-moderate" title="Moderate (101-150)"></div>
+                <div class="bg-aqi-poor" title="Poor (151-200)"></div>
+                <div class="bg-aqi-very-poor" title="Very Poor (201-300)"></div>
+                <div class="bg-aqi-severe" title="Severe (301-500)"></div>
+              </div>
+              <div class="flex justify-between text-label-sm text-text-muted tabular-nums">
+                <span>0</span><span>50</span><span>100</span><span>200</span><span>300</span><span>500</span>
+              </div>
+            </div>
+
+            <!-- Sub-indices -->
+            <div class="flex flex-col gap-2">
+              <span class="text-label-md font-label text-text-secondary">Pollutant Sub-Indices</span>
+              <div class="grid grid-cols-3 gap-2 text-body-sm">
+                <div class="bg-surface-secondary border border-border-subtle rounded-sm p-2.5 flex justify-between">
+                  <span class="text-text-secondary">PM2.5</span><strong id="subPm25" class="font-headline text-text-primary tabular-nums">168</strong>
+                </div>
+                <div class="bg-surface-secondary border border-border-subtle rounded-sm p-2.5 flex justify-between">
+                  <span class="text-text-secondary">PM10</span><strong id="subPm10" class="font-headline text-text-primary tabular-nums">86</strong>
+                </div>
+                <div class="bg-surface-secondary border border-border-subtle rounded-sm p-2.5 flex justify-between">
+                  <span class="text-text-secondary">O3</span><strong id="subO3" class="font-headline text-text-primary tabular-nums">59</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Breakpoint Formula -->
+            <div class="bg-surface-secondary border border-border-subtle rounded-md p-3.5 text-body-sm text-text-secondary">
+              <span class="font-label text-label-md text-text-primary block mb-1">Linear Interpolation Formula</span>
+              <code class="font-mono text-primary text-body-sm">I = ((I_hi - I_lo) / (C_hi - C_lo)) × (C - C_lo) + I_lo</code>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var currentStd = 'US EPA';
+    function setStandard(std, btn) {
+      currentStd = std;
+      document.getElementById('calcStdLabel').textContent = std + ' Standard';
+      document.querySelectorAll('.std-btn').forEach(function (b) {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('text-text-secondary');
+      });
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('text-text-secondary');
+      computeAqi();
+    }
+    function computeAqi() {
+      var pm25 = parseFloat(document.getElementById('inPm25').value) || 0;
+      var pm10 = parseFloat(document.getElementById('inPm10').value) || 0;
+      var o3 = parseFloat(document.getElementById('inO3').value) || 0;
+      var sub25 = currentStd === 'US EPA' ? Math.round(pm25 * 1.91) : Math.round(pm25 * 2.15);
+      var sub10 = Math.round(pm10 * 0.69);
+      var subO3 = Math.round(o3 * 0.92);
+      var maxAqi = Math.min(500, Math.max(sub25, sub10, subO3));
+      var dom = maxAqi === sub25 ? 'PM2.5' : (maxAqi === sub10 ? 'PM10' : 'O3');
+      document.getElementById('calcAqiNum').textContent = maxAqi;
+      document.getElementById('calcDom').textContent = dom;
+      document.getElementById('subPm25').textContent = sub25;
+      document.getElementById('subPm10').textContent = sub10;
+      document.getElementById('subO3').textContent = subO3;
+      var badge = document.getElementById('calcCatBadge');
+      if (maxAqi <= 50) { badge.textContent = 'Good'; badge.className = 'px-3.5 py-1.5 rounded-full bg-aqi-good text-on-aqi-good font-label text-label-md'; }
+      else if (maxAqi <= 100) { badge.textContent = 'Satisfactory'; badge.className = 'px-3.5 py-1.5 rounded-full bg-aqi-satisfactory text-on-aqi-satisfactory font-label text-label-md'; }
+      else if (maxAqi <= 150) { badge.textContent = 'Moderate'; badge.className = 'px-3.5 py-1.5 rounded-full bg-aqi-moderate text-on-aqi-moderate font-label text-label-md'; }
+      else if (maxAqi <= 200) { badge.textContent = 'Poor'; badge.className = 'px-3.5 py-1.5 rounded-full bg-aqi-poor text-on-aqi-poor font-label text-label-md'; }
+      else if (maxAqi <= 300) { badge.textContent = 'Very Poor'; badge.className = 'px-3.5 py-1.5 rounded-full bg-aqi-very-poor text-on-aqi-very-poor font-label text-label-md'; }
+      else { badge.textContent = 'Severe'; badge.className = 'px-3.5 py-1.5 rounded-full bg-aqi-severe text-on-aqi-severe font-label text-label-md'; }
+    }
+  </script>
+
+
+</body></html>

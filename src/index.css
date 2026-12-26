@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --ap-surface-base: #F4F7FB;
+  --ap-surface-secondary: #FFFFFF;
+  --ap-surface-card: #FFFFFF;
+  --ap-surface-elevated: #EDF2F7;
+  --ap-text-primary: #0F172A;
+  --ap-text-secondary: #475569;
+  --ap-text-muted: #64748B;
+  --ap-border-subtle: #CBD5E1;
+  --ap-primary: #0FA87C;
+  --ap-on-primary: #FFFFFF;
+  --ap-secondary: #0284C7;
+  --ap-on-secondary: #FFFFFF;
+}
+
+.dark {
+  --ap-surface-base: #080D18;
+  --ap-surface-secondary: #101827;
+  --ap-surface-card: #151F30;
+  --ap-surface-elevated: #1C293B;
+  --ap-text-primary: #F5F7FB;
+  --ap-text-secondary: #A4B0C0;
+  --ap-text-muted: #8D9BB0;
+  --ap-border-subtle: #29374A;
+  --ap-primary: #20D6A1;
+  --ap-on-primary: #080D18;
+  --ap-secondary: #42B8FF;
+  --ap-on-secondary: #080D18;
+}
+
+@theme inline {
+  --color-surface-base: var(--ap-surface-base);
+  --color-surface-secondary: var(--ap-surface-secondary);
+  --color-surface-card: var(--ap-surface-card);
+  --color-surface-elevated: var(--ap-surface-elevated);
+  --color-text-primary: var(--ap-text-primary);
+  --color-text-secondary: var(--ap-text-secondary);
+  --color-text-muted: var(--ap-text-muted);
+  --color-border-subtle: var(--ap-border-subtle);
+  --color-primary: var(--ap-primary);
+  --color-on-primary: var(--ap-on-primary);
+  --color-secondary: var(--ap-secondary);
+  --color-on-secondary: var(--ap-on-secondary);
+
+  --color-aqi-good: #20D6A1;
+  --color-on-aqi-good: #080D18;
+  --color-aqi-satisfactory: #A3D977;
+  --color-on-aqi-satisfactory: #080D18;
+  --color-aqi-moderate: #F5B942;
+  --color-on-aqi-moderate: #080D18;
+  --color-aqi-poor: #FF944D;
+  --color-on-aqi-poor: #080D18;
+  --color-aqi-very-poor: #FF704F;
+  --color-on-aqi-very-poor: #080D18;
+  --color-aqi-severe: #E7475D;
+  --color-on-aqi-severe: #FFFFFF;
+
+  --color-success: #20D6A1;
+  --color-warning: #F5B942;
+  --color-danger: #FF704F;
+  --color-critical: #E7475D;
+  --color-info: #42B8FF;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--ap-surface-base);
+    color: var(--ap-text-primary);
+    font-family: "Inter", sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--ap-surface-base);
+    color: var(--ap-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    outline-color: var(--ap-primary);
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ap-border-subtle);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ap-text-muted);
+}
+
+/* Atmospheric scrims that adapt gracefully to dark & light modes */
+.scrim-hero {
+  background: linear-gradient(90deg, rgba(8, 13, 24, 0.96) 0%, rgba(8, 13, 24, 0.88) 52%, rgba(8, 13, 24, 0.52) 100%);
+}
+
+html:not(.dark) .scrim-hero {
+  background: linear-gradient(90deg, rgba(244, 247, 251, 0.96) 0%, rgba(244, 247, 251, 0.88) 52%, rgba(244, 247, 251, 0.52) 100%);
+}
+
+.scrim-card-t {
+  background: linear-gradient(180deg, rgba(21, 31, 48, 0.72) 0%, rgba(21, 31, 48, 0.86) 50%, rgba(8, 13, 24, 0.96) 100%);
+}
+
+html:not(.dark) .scrim-card-t {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.90) 50%, rgba(244, 247, 251, 0.97) 100%);
+}
+
+.scrim-aqi-card {
+  background: linear-gradient(135deg, rgba(21, 31, 48, 0.94) 0%, rgba(21, 31, 48, 0.88) 55%, rgba(16, 24, 39, 0.90) 100%);
+}
+
+html:not(.dark) .scrim-aqi-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.90) 55%, rgba(244, 247, 251, 0.92) 100%);
+}
+
+.scrim-bottom {
+  background: linear-gradient(0deg, rgba(8, 13, 24, 0.95) 0%, rgba(8, 13, 24, 0.45) 55%, transparent 100%);
+}
