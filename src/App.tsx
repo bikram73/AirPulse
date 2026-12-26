@@ -19,7 +19,9 @@ import {
   fetchWaqiStation,
   geocodeSearch,
 } from './lib/apiClient';
+import { getAqiCategory, getDisplayAqiFromPayload } from './lib/aqi';
 import { LandingPage } from './components/LandingPage';
+import { InteractiveAtmosphere } from './components/InteractiveAtmosphere';
 import { AppShell } from './components/AppShell';
 import { OverviewDashboard } from './components/OverviewDashboard';
 import { ExploreLocations } from './components/ExploreLocations';
@@ -38,6 +40,7 @@ const STORAGE_KEYS = {
   activeLocation: 'airpulse_active_location_v3',
   recentLocations: 'airpulse_recent_locations_v3',
   compareLocations: 'airpulse_compare_locations_v3',
+  ambientBg: 'airpulse_ambient_bg',
 } as const;
 
 const VALID_ROUTES: AppRoute[] = [
@@ -74,6 +77,14 @@ export default function App() {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEYS.theme);
       return saved ? saved === 'dark' : true;
+    } catch {
+      return true;
+    }
+  });
+  const [ambientBg, setAmbientBg] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEYS.ambientBg);
+      return saved ? saved === 'on' : true;
     } catch {
       return true;
     }
@@ -249,6 +260,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      window.localStorage.setItem(STORAGE_KEYS.ambientBg, ambientBg ? 'on' : 'off');
+    } catch {
+      // ignore
+    }
+  }, [ambientBg]);
+
+  useEffect(() => {
+    try {
       window.localStorage.setItem(STORAGE_KEYS.provider, provider);
     } catch {
       // ignore
@@ -388,6 +407,7 @@ export default function App() {
 
   const handleResetDefaults = useCallback(() => {
     setIsDark(true);
+    setAmbientBg(true);
     setStandard('India CPCB');
     setProvider('open-meteo');
     setActiveLocation(DEFAULT_LOCATION);
@@ -395,6 +415,9 @@ export default function App() {
     setCompareLocations(DEFAULT_COMPARE_LOCATIONS);
     showToast('Preferences reset to defaults.');
   }, [showToast]);
+
+  const activeDisplayAqi = getDisplayAqiFromPayload(airQuality, standard);
+  const activeCategoryKey = getAqiCategory(activeDisplayAqi, standard)?.key ?? null;
 
   const toastNode = toast ? (
     <div
@@ -415,6 +438,11 @@ export default function App() {
   if (route === 'landing') {
     return (
       <>
+        <InteractiveAtmosphere
+          enabled={ambientBg}
+          isDark={isDark}
+          categoryKey={activeCategoryKey}
+        />
         <LandingPage
           onNavigate={navigate}
           featuredLocation={activeLocation}
@@ -437,6 +465,11 @@ export default function App() {
 
   return (
     <>
+      <InteractiveAtmosphere
+        enabled={ambientBg}
+        isDark={isDark}
+        categoryKey={activeCategoryKey}
+      />
       <AppShell
         route={route}
         onNavigate={navigate}
@@ -525,6 +558,8 @@ export default function App() {
             capabilities={capabilities}
             isDark={isDark}
             onToggleTheme={() => setIsDark((d) => !d)}
+            ambientBg={ambientBg}
+            onToggleAmbientBg={() => setAmbientBg((v) => !v)}
             onResetDefaults={handleResetDefaults}
           />
         )}

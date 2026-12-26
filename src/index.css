@@ -115,11 +115,11 @@
 
 /* Atmospheric scrims that adapt gracefully to dark & light modes */
 .scrim-hero {
-  background: linear-gradient(90deg, rgba(8, 13, 24, 0.96) 0%, rgba(8, 13, 24, 0.88) 52%, rgba(8, 13, 24, 0.52) 100%);
+  background: linear-gradient(90deg, rgba(8, 13, 24, 0.90) 0%, rgba(8, 13, 24, 0.78) 52%, rgba(8, 13, 24, 0.42) 100%);
 }
 
 html:not(.dark) .scrim-hero {
-  background: linear-gradient(90deg, rgba(244, 247, 251, 0.96) 0%, rgba(244, 247, 251, 0.88) 52%, rgba(244, 247, 251, 0.52) 100%);
+  background: linear-gradient(90deg, rgba(244, 247, 251, 0.92) 0%, rgba(244, 247, 251, 0.80) 52%, rgba(244, 247, 251, 0.45) 100%);
 }
 
 .scrim-card-t {
@@ -131,13 +131,75 @@ html:not(.dark) .scrim-card-t {
 }
 
 .scrim-aqi-card {
-  background: linear-gradient(135deg, rgba(21, 31, 48, 0.94) 0%, rgba(21, 31, 48, 0.88) 55%, rgba(16, 24, 39, 0.90) 100%);
+  background: linear-gradient(135deg, rgba(21, 31, 48, 0.90) 0%, rgba(21, 31, 48, 0.82) 55%, rgba(16, 24, 39, 0.86) 100%);
 }
 
 html:not(.dark) .scrim-aqi-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.90) 55%, rgba(244, 247, 251, 0.92) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.86) 55%, rgba(244, 247, 251, 0.88) 100%);
 }
 
 .scrim-bottom {
   background: linear-gradient(0deg, rgba(8, 13, 24, 0.95) 0%, rgba(8, 13, 24, 0.45) 55%, transparent 100%);
 }
+
+/* Interactive atmospheric background layers (compositor-only transforms) */
+@keyframes atmosphere-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5vw, 4vh, 0) scale(1.08);
+  }
+}
+
+@keyframes atmosphere-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4vw, -5vh, 0) scale(1.06);
+  }
+}
+
+.atmosphere-drift-a {
+  animation: atmosphere-drift-a 24s ease-in-out infinite;
+}
+
+.atmosphere-drift-b {
+  animation: atmosphere-drift-b 28s ease-in-out infinite;
+}
+
+.atmosphere-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 42%, #000 18%, transparent 88%);
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 42%, #000 18%, transparent 88%);
+}
+
+html:not(.dark) .atmosphere-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+
+/* Soft interactive card highlight */
+.interactive-surface {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.interactive-surface:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmosphere-drift-a,
+  .atmosphere-drift-b {
+    animation: none;
+  }
+  .interactive-surface:hover {
+    transform: none;
+  }
+}
+

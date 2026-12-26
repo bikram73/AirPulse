@@ -133,9 +133,9 @@ export function LandingPage({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface-base text-text-primary">
+    <div className="relative z-10 min-h-screen flex flex-col text-text-primary">
       {/* Top Site Navigation */}
-      <header className="sticky top-0 z-40 bg-surface-base/90 backdrop-blur-md border-b border-border-subtle">
+      <header className="sticky top-0 z-40 bg-surface-base/75 backdrop-blur-md border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -195,7 +195,7 @@ export function LandingPage({
               src={AIRPULSE_IMAGES.heroAtmosphere}
               alt="Earth atmospheric horizon with emerald and cyan air current ribbons"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover opacity-60 dark:opacity-55"
+              className="w-full h-full object-cover opacity-40 dark:opacity-35"
             />
             <div className="absolute inset-0 scrim-hero" />
           </div>
@@ -458,7 +458,7 @@ export function LandingPage({
                   key={mod.route}
                   type="button"
                   onClick={() => onNavigate(mod.route)}
-                  className="text-left bg-surface-card border border-border-subtle rounded-xl p-5 hover:border-primary transition-colors flex flex-col gap-3 cursor-pointer"
+                  className="interactive-surface text-left bg-surface-card/85 backdrop-blur-sm border border-border-subtle rounded-xl p-5 hover:border-primary flex flex-col gap-3 cursor-pointer"
                 >
                   <Icon className={`w-6 h-6 ${mod.accent === 'primary' ? 'text-primary' : 'text-secondary'}`} />
                   <h3 className="font-headline text-base font-semibold text-text-primary">{mod.title}</h3>
@@ -469,7 +469,7 @@ export function LandingPage({
           </div>
         </section>
         {/* About the Project */}
-        <section className="border-t border-border-subtle bg-surface-secondary/50">
+        <section className="border-t border-border-subtle bg-surface-secondary/55 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl flex flex-col gap-2">
               <span className="text-xs font-semibold text-secondary">About the Project</span>
@@ -496,7 +496,7 @@ export function LandingPage({
       </main>
 
       {/* Attribution Footer */}
-      <footer className="border-t border-border-subtle bg-surface-secondary py-6">
+      <footer className="border-t border-border-subtle bg-surface-secondary/75 backdrop-blur-sm py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
           <p>
             Air quality data provided by{' '}

@@ -1,4 +1,4 @@
-import { RotateCcw, Sun, Moon, BookOpen, SlidersHorizontal, Radio } from 'lucide-react';
+import { RotateCcw, Sun, Moon, BookOpen, SlidersHorizontal, Radio, Wind } from 'lucide-react';
 import { AqiStandard, DataProvider, HealthCapabilities } from '../types/airpulse';
 
 interface MethodologySettingsProps {
@@ -10,6 +10,8 @@ interface MethodologySettingsProps {
   capabilities: HealthCapabilities;
   isDark: boolean;
   onToggleTheme: () => void;
+  ambientBg: boolean;
+  onToggleAmbientBg: () => void;
   onResetDefaults: () => void;
 }
 
@@ -22,6 +24,8 @@ export function MethodologySettings({
   capabilities,
   isDark,
   onToggleTheme,
+  ambientBg,
+  onToggleAmbientBg,
   onResetDefaults,
 }: MethodologySettingsProps) {
   return (
@@ -64,15 +68,30 @@ export function MethodologySettings({
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold text-text-secondary">Color Theme</span>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary w-fit cursor-pointer"
-            >
-              {isDark ? <Sun className="w-4 h-4 text-primary" /> : <Moon className="w-4 h-4 text-primary" />}
-              <span>Switch to {isDark ? 'Light' : 'Dark'} Mode</span>
-            </button>
+            <span className="text-xs font-semibold text-text-secondary">Appearance</span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary w-fit cursor-pointer transition-colors"
+              >
+                {isDark ? <Sun className="w-4 h-4 text-primary" /> : <Moon className="w-4 h-4 text-primary" />}
+                <span>Switch to {isDark ? 'Light' : 'Dark'} Mode</span>
+              </button>
+              <button
+                type="button"
+                onClick={onToggleAmbientBg}
+                aria-pressed={ambientBg}
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border text-xs font-semibold w-fit cursor-pointer transition-colors ${
+                  ambientBg
+                    ? 'bg-primary/15 text-primary border-primary/40 hover:border-primary'
+                    : 'bg-surface-secondary text-text-secondary border-border-subtle hover:border-primary'
+                }`}
+              >
+                <Wind className="w-4 h-4" />
+                <span>Interactive Background: {ambientBg ? 'On' : 'Off'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
