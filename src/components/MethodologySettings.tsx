@@ -1,225 +1,203 @@
-import { useEffect } from 'react';
-import { RotateCcw } from 'lucide-react';
-import { AqiStandard } from '../types/airpulse';
-import { AIRPULSE_IMAGES } from '../lib/assets';
+import { RotateCcw, Sun, Moon, BookOpen, SlidersHorizontal, Radio } from 'lucide-react';
+import { AqiStandard, DataProvider, HealthCapabilities } from '../types/airpulse';
 
 interface MethodologySettingsProps {
-  focusSettings?: boolean;
+  focusSettings: boolean;
   standard: AqiStandard;
-  onChangeStandard: (std: AqiStandard) => void;
+  onChangeStandard: (s: AqiStandard) => void;
+  provider: DataProvider;
+  onChangeProvider: (p: DataProvider) => void;
+  capabilities: HealthCapabilities;
   isDark: boolean;
   onToggleTheme: () => void;
   onResetDefaults: () => void;
 }
 
-const POLLUTANT_DEFS = [
-  {
-    name: 'PM2.5 (Fine Particulate Matter)',
-    desc: 'Particles ≤ 2.5 µm capable of penetrating deep into alveoli and entering the bloodstream.',
-  },
-  {
-    name: 'PM10 (Coarse Particulate Matter)',
-    desc: 'Dust, pollen, and road particles ≤ 10 µm that irritate upper airways.',
-  },
-  {
-    name: 'CO (Carbon Monoxide)',
-    desc: 'Colorless gas from incomplete combustion that reduces oxygen transport in blood.',
-  },
-  {
-    name: 'NO2 (Nitrogen Dioxide)',
-    desc: 'Traffic and power-generation emission that inflames airways and worsens asthma.',
-  },
-  {
-    name: 'SO2 (Sulfur Dioxide)',
-    desc: 'Industrial fossil-fuel gas contributing to respiratory irritation and acid aerosols.',
-  },
-  {
-    name: 'O3 (Ground-Level Ozone)',
-    desc: 'Photochemical oxidant formed by sunlight reacting with NOx and VOCs.',
-  },
-];
-
 export function MethodologySettings({
   focusSettings,
   standard,
   onChangeStandard,
+  provider,
+  onChangeProvider,
+  capabilities,
   isDark,
   onToggleTheme,
   onResetDefaults,
 }: MethodologySettingsProps) {
-  useEffect(() => {
-    if (focusSettings) {
-      document.getElementById('settings-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [focusSettings]);
-
   return (
-    <div className="max-w-5xl w-full mx-auto flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-headline text-3xl font-bold text-text-primary">
-          Understanding Air Quality
+          {focusSettings ? 'Settings & Methodology' : 'Methodology & Settings'}
         </h1>
         <p className="text-sm text-text-secondary mt-1">
-          Methodology, pollutant definitions, AQI standards, and scientific disclaimers.
+          Scientific formulas, data provider transparency, and local display preferences.
         </p>
       </div>
 
-      {/* Section A: What is AQI? */}
-      <section className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-2">
-        <h2 className="font-headline text-xl font-semibold text-text-primary">A. What is AQI?</h2>
-        <p className="text-sm text-text-secondary leading-relaxed max-w-3xl">
-          The Air Quality Index (AQI) translates complex atmospheric pollutant concentrations into
-          a single standardized number (0–500 in US EPA and India CPCB; 0–100+ in European AQI) so
-          the public can quickly assess short-term health risk.
-        </p>
-      </section>
-
-      {/* Section B: Understanding Pollutants */}
-      <section className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-        <h2 className="font-headline text-xl font-semibold text-text-primary">
-          B. Understanding Pollutants
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
-          {POLLUTANT_DEFS.map((p) => (
-            <div key={p.name} className="bg-surface-secondary border border-border-subtle rounded-xl p-4">
-              <strong className="font-headline text-text-primary block mb-1">{p.name}</strong>
-              <span className="text-text-secondary leading-relaxed">{p.desc}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Section C: Cigarette Equivalence */}
-      <section className="relative overflow-hidden bg-surface-card border border-primary/40 rounded-2xl p-6 flex flex-col gap-3">
-        <img
-          src={AIRPULSE_IMAGES.cigaretteBg}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-20"
-        />
-        <div className="absolute inset-0 scrim-card-t" />
-        <div className="relative z-10 flex flex-col gap-2">
-          <h2 className="font-headline text-xl font-semibold text-text-primary">
-            C. Cigarette Equivalence (Berkeley Earth Approximation)
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed max-w-3xl">
-            AirPulse uses the widely cited Berkeley Earth approximation:{' '}
-            <code className="font-mono text-primary">PM2.5 / 22</code> cigarette-equivalents per 24
-            hours. For partial-day exposure, AirPulse scales linearly by duration:{' '}
-            <code className="font-mono text-secondary">(PM2.5 × hours) / (22 × 24)</code>.
-          </p>
-          <p className="text-xs text-text-muted">
-            This is an educational particulate exposure comparison, not literal cigarette consumption
-            or equivalent clinical risk.
-          </p>
-        </div>
-      </section>
-
-      {/* Section D: AQI Standards Compared */}
-      <section className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-        <h2 className="font-headline text-xl font-semibold text-text-primary">
-          D. AQI Standards Compared
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
-          <div className="bg-surface-secondary border border-border-subtle rounded-xl p-4">
-            <strong className="font-headline text-primary block mb-1">India CPCB AQI</strong>
-            <span className="text-text-secondary leading-relaxed">
-              0–500 scale across 6 categories (Good to Severe) using 24-hour PM2.5/PM10 breakpoints.
-            </span>
-          </div>
-          <div className="bg-surface-secondary border border-border-subtle rounded-xl p-4">
-            <strong className="font-headline text-secondary block mb-1">US EPA AQI</strong>
-            <span className="text-text-secondary leading-relaxed">
-              0–500 scale with NowCast weighting and stricter PM2.5 thresholds in moderate bands.
-            </span>
-          </div>
-          <div className="bg-surface-secondary border border-border-subtle rounded-xl p-4">
-            <strong className="font-headline text-text-primary block mb-1">European AQI (EAQI)</strong>
-            <span className="text-text-secondary leading-relaxed">
-              0–100+ index derived from hourly Copernicus CAMS concentrations.
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Section E & F: Data Providers & Scientific Disclaimer */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-2">
-          <h2 className="font-headline text-lg font-semibold text-text-primary">
-            E. Data Providers & Limitations
-          </h2>
-          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-            Powered by{' '}
-            <a
-              href="https://open-meteo.com/en/docs/air-quality-api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline font-medium"
-            >
-              Open-Meteo Air Quality API
-            </a>{' '}
-            using Copernicus Atmosphere Monitoring Service (CAMS) global/European models (~11km
-            resolution). Model data smooths hyper-local street-canyon spikes compared to physical
-            reference monitors.
-          </p>
-        </article>
-
-        <article className="bg-surface-card border border-warning/40 rounded-2xl p-6 flex flex-col gap-2">
-          <h2 className="font-headline text-lg font-semibold text-warning">
-            F. Scientific Disclaimer
-          </h2>
-          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-            AirPulse is an educational environmental analytics tool. Do not use its estimates for
-            medical diagnosis or emergency decision-making; always consult local public health
-            authorities during severe pollution events.
-          </p>
-        </article>
-      </section>
-
-      {/* Application Settings */}
-      <section
-        id="settings-panel"
-        className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-headline text-xl font-semibold text-text-primary">
-            Application Settings
-          </h2>
-          <button
-            type="button"
-            onClick={onResetDefaults}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-secondary border border-border-subtle hover:border-primary text-xs font-medium text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset Saved Preferences
-          </button>
+      {/* Preferences Section */}
+      <section className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-5">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="w-5 h-5 text-primary" />
+          <h2 className="font-headline text-xl font-semibold text-text-primary">Preferences</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <label className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-text-secondary">Default AQI Standard</span>
-            <select
-              value={standard}
-              onChange={(e) => onChangeStandard(e.target.value as AqiStandard)}
-              className="px-3.5 py-2.5 rounded-lg bg-surface-secondary text-text-primary border border-border-subtle focus:border-primary focus:outline-none cursor-pointer"
-            >
-              <option value="US EPA">US EPA AQI (0–500)</option>
-              <option value="India CPCB">India CPCB AQI (0–500)</option>
-              <option value="European AQI">European AQI (EAQI)</option>
-            </select>
-          </label>
+            <div className="flex flex-wrap gap-2">
+              {(['India CPCB', 'US EPA', 'European AQI'] as AqiStandard[]).map((std) => (
+                <button
+                  key={std}
+                  type="button"
+                  onClick={() => onChangeStandard(std)}
+                  className={`px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                    standard === std
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-secondary text-text-secondary border-border-subtle hover:border-primary'
+                  }`}
+                >
+                  {std}
+                </button>
+              ))}
+            </div>
+          </div>
 
-          <div className="flex flex-col gap-1.5 justify-end">
+          <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-text-secondary">Color Theme</span>
             <button
               type="button"
               onClick={onToggleTheme}
-              className="w-full px-4 py-2.5 rounded-lg bg-surface-elevated text-text-primary border border-border-subtle hover:border-primary text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-surface-secondary border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary w-fit cursor-pointer"
             >
-              Switch to {isDark ? 'Light' : 'Dark'} Mode
+              {isDark ? <Sun className="w-4 h-4 text-primary" /> : <Moon className="w-4 h-4 text-primary" />}
+              <span>Switch to {isDark ? 'Light' : 'Dark'} Mode</span>
             </button>
           </div>
         </div>
+
+        {/* Optional Ground-Station Provider Toggle */}
+        <div className="border-t border-border-subtle pt-4 flex flex-col gap-2">
+          <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
+            <Radio className="w-3.5 h-3.5 text-secondary" />
+            <span>Air-Quality Data Provider</span>
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onChangeProvider('open-meteo')}
+              className={`px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                provider === 'open-meteo'
+                  ? 'bg-primary text-on-primary border-primary'
+                  : 'bg-surface-secondary text-text-secondary border-border-subtle hover:border-primary'
+              }`}
+            >
+              Open-Meteo (Copernicus CAMS) · Default
+            </button>
+            <button
+              type="button"
+              disabled={!capabilities.waqi}
+              onClick={() => onChangeProvider('waqi')}
+              className={`px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors ${
+                !capabilities.waqi
+                  ? 'bg-surface-secondary/50 text-text-muted border-border-subtle cursor-not-allowed'
+                  : provider === 'waqi'
+                    ? 'bg-primary text-on-primary border-primary cursor-pointer'
+                    : 'bg-surface-secondary text-text-secondary border-border-subtle hover:border-primary cursor-pointer'
+              }`}
+            >
+              WAQI Ground Stations {!capabilities.waqi ? '(Not configured)' : ''}
+            </button>
+          </div>
+          {!capabilities.waqi && (
+            <p className="text-[11px] text-text-muted">
+              Optional ground-station feed is disabled because no server-side WAQI token is configured. AirPulse operates fully with Open-Meteo (no API key required).
+            </p>
+          )}
+        </div>
+
+        <div className="border-t border-border-subtle pt-4 flex items-center justify-between flex-wrap gap-3">
+          <p className="text-xs text-text-muted">
+            Preferences and saved coordinate lists are stored only in your browser’s local storage. No account or database is used.
+          </p>
+          <button
+            type="button"
+            onClick={onResetDefaults}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-secondary border border-border-subtle hover:border-primary text-xs font-semibold text-text-secondary cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reset Defaults
+          </button>
+        </div>
+      </section>
+
+      {/* Scientific Methodology */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-primary" />
+            <h2 className="font-headline text-lg font-semibold text-text-primary">
+              Cigarette-Equivalent Approximation (Berkeley Earth)
+            </h2>
+          </div>
+          <p className="text-xs text-text-secondary leading-relaxed">
+            AirPulse implements the deterministic Berkeley Earth educational rule of thumb:
+            22 µg/m³ of PM2.5 over 24 hours corresponds roughly to 1 cigarette per day.
+          </p>
+          <div className="bg-surface-secondary border border-border-subtle rounded-xl p-4 font-mono text-xs text-text-primary flex flex-col gap-1.5">
+            <span>Daily: C = PM2.5 / 22</span>
+            <span>Duration: C_T = (PM2.5 × T) / (22 × 24)</span>
+            <span>Cumulative: SUM(PM2.5_hourly × hours) / (22 × 24)</span>
+          </div>
+          <p className="text-xs text-text-muted leading-relaxed">
+            Missing hourly PM2.5 readings are excluded rather than treated as zero. Equivalence is
+            never calculated from AQI. This is an approximate educational comparison — not a
+            medical equivalence to smoking tobacco.
+          </p>
+        </article>
+
+        <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-secondary" />
+            <h2 className="font-headline text-lg font-semibold text-text-primary">
+              India CPCB NAQI &amp; US EPA (2024) Calculation
+            </h2>
+          </div>
+          <p className="text-xs text-text-secondary leading-relaxed">
+            Sub-indices are computed server-side using official pollutant breakpoint tables and
+            piecewise linear interpolation:
+          </p>
+          <div className="bg-surface-secondary border border-border-subtle rounded-xl p-4 font-mono text-xs text-text-primary flex flex-col gap-1.5">
+            <span>Ip = ((I_HI - I_LO) / (B_HI - B_LO)) × (Cp - B_LO) + I_LO</span>
+            <span>AQI = max(I_PM2.5, I_PM10, I_NO2, I_SO2, I_CO, I_O3, ...)</span>
+          </div>
+          <ul className="text-xs text-text-secondary flex flex-col gap-1.5 list-disc pl-4">
+            <li>India CPCB covers 8 pollutants (PM2.5, PM10, NO2, SO2, CO in mg/m³, O3, NH3, Pb).</li>
+            <li>Official CPCB AQI requires at least 3 valid pollutant sub-indices including PM2.5 or PM10.</li>
+            <li>US EPA uses the updated 2024 PM2.5 breakpoints (Good: 0.0–9.0 µg/m³) with standard truncation.</li>
+            <li>When required data is missing, AirPulse reports AQI as unavailable rather than inventing values.</li>
+          </ul>
+        </article>
+      </section>
+
+      {/* Attribution & Distinction */}
+      <section className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-2 text-xs text-text-secondary leading-relaxed">
+        <h2 className="font-headline text-base font-semibold text-text-primary">
+          Data Attribution &amp; Source Distinction
+        </h2>
+        <p>
+          Air quality data provided by{' '}
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+            Open-Meteo
+          </a>
+          , using{' '}
+          <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+            Copernicus Atmosphere Monitoring Service (CAMS)
+          </a>{' '}
+          data. Open-Meteo values are atmospheric model estimates and are never labeled as official
+          CPCB or EPA ground-station regulatory readings. Provider-reported US AQI, European AQI,
+          calculated standard AQI, forecasts, and optional ground-station observations are always
+          displayed separately.
+        </p>
       </section>
     </div>
   );

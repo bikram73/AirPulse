@@ -1,8 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
-import { AppRoute, AqiStandard, CityAirData, GeoSearchResult } from './types/airpulse';
-import { DEFAULT_CITIES } from './data/cities';
-import { fetchOpenMeteoCityData, searchLocations } from './lib/openMeteo';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import {
+  AirQualityPayload,
+  AppRoute,
+  AqiStandard,
+  DataProvider,
+  HealthCapabilities,
+  LocationRef,
+  WaqiStationData,
+} from './types/airpulse';
+import {
+  DEFAULT_COMPARE_LOCATIONS,
+  DEFAULT_LOCATION,
+} from './data/quickLocations';
+import {
+  fetchAirQuality,
+  fetchHealth,
+  fetchWaqiStation,
+  geocodeSearch,
+} from './lib/apiClient';
 import { LandingPage } from './components/LandingPage';
 import { AppShell } from './components/AppShell';
 import { OverviewDashboard } from './components/OverviewDashboard';
@@ -17,9 +33,10 @@ import { MethodologySettings } from './components/MethodologySettings';
 const STORAGE_KEYS = {
   theme: 'airpulse_theme',
   standard: 'airpulse_standard',
-  activeCityId: 'airpulse_active_city',
-  compareIds: 'airpulse_compare_ids',
-  recentIds: 'airpulse_recent_ids',
+  provider: 'airpulse_provider',
+  activeLocation: 'airpulse_active_location_v2',
+  recentLocations: 'airpulse_recent_locations_v2',
+  compareLocations: 'airpulse_compare_locations_v2',
 } as const;
 
 const VALID_ROUTES: AppRoute[] = [
@@ -66,41 +83,135 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    return 'US EPA';
+    return 'India CPCB';
   });
-
-  const [cities, setCities] = useState<CityAirData[]>(DEFAULT_CITIES);
-  const [activeCityId, setActiveCityId] = useState<string>(() => {
+  const [provider, setProvider] = useState<DataProvider>(() => {
     try {
-      return window.localStorage.getItem(STORAGE_KEYS.activeCityId) || 'bengaluru';
+      const saved = window.localStorage.getItem(STORAGE_KEYS.provider);
+      return saved === 'waqi' ? 'waqi' : 'open-meteo';
     } catch {
-      return 'bengaluru';
+      return 'open-meteo';
     }
   });
-  const [compareIds, setCompareIds] = useState<string[]>(() =>
-    readJson<string[]>(STORAGE_KEYS.compareIds, ['bengaluru', 'new-delhi', 'london', 'tokyo']),
+
+  const [capabilities, setCapabilities] = useState<HealthCapabilities>({
+    open_meteo: true,
+    waqi: false,
+    gemini: false,
+  });
+
+  const [activeLocation, setActiveLocation] = useState<LocationRef>(() =>
+    readJson<LocationRef>(STORAGE_KEYS.activeLocation, DEFAULT_LOCATION),
   );
-  const [recentIds, setRecentIds] = useState<string[]>(() =>
-    readJson<string[]>(STORAGE_KEYS.recentIds, ['bengaluru', 'new-delhi', 'london', 'tokyo']),
+  const [recentLocations, setRecentLocations] = useState<LocationRef[]>(() =>
+    readJson<LocationRef[]>(STORAGE_KEYS.recentLocations, [DEFAULT_LOCATION]),
   );
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [compareLocations, setCompareLocations] = useState<LocationRef[]>(() =>
+    readJson<LocationRef[]>(STORAGE_KEYS.compareLocations, DEFAULT_COMPARE_LOCATIONS),
+  );
+
+  // Live API state (null whenever unavailable or not yet fetched — never faked!)
+  const [airQuality, setAirQuality] = useState<AirQualityPayload | null>(null);
+  const [isLoadingAq, setIsLoadingAq] = useState<boolean>(true);
+  const [aqError, setAqError] = useState<string | null>(null);
+
+  const [waqiData, setWaqiData] = useState<WaqiStationData | null>(null);
+  const [waqiError, setWaqiError] = useState<string | null>(null);
+  const [isLoadingWaqi, setIsLoadingWaqi] = useState<boolean>(false);
+
   const [toast, setToast] = useState<{ message: string; tone: 'ok' | 'warn' } | null>(null);
 
   const showToast = useCallback((message: string, tone: 'ok' | 'warn' = 'ok') => {
     setToast({ message, tone });
     window.setTimeout(() => {
       setToast((prev) => (prev?.message === message ? null : prev));
-    }, 3000);
+    }, 3200);
   }, []);
+
+  // Load server capabilities once
+  useEffect(() => {
+    let active = true;
+    fetchHealth()
+      .then((res) => {
+        if (!active) return;
+        setCapabilities(res.capabilities);
+        if (!res.capabilities.waqi && provider === 'waqi') {
+          setProvider('open-meteo');
+        }
+      })
+      .catch(() => {
+        // Leave defaults gracefully
+      });
+    return () => {
+      active = false;
+    };
+  }, [provider]);
+
+  // Fetch live air quality whenever active location changes
+  const loadActiveAirQuality = useCallback(
+    async (loc: LocationRef, showSyncToast = false) => {
+      setIsLoadingAq(true);
+      setAqError(null);
+      try {
+        const data = await fetchAirQuality(loc.latitude, loc.longitude, {
+          forecastDays: 5,
+          pastDays: 2,
+        });
+        setAirQuality(data);
+        if (showSyncToast) {
+          showToast(`Live data refreshed for ${loc.name}.`);
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unable to retrieve air-quality data.';
+        setAirQuality(null);
+        setAqError(message);
+        if (showSyncToast) {
+          showToast(message, 'warn');
+        }
+      } finally {
+        setIsLoadingAq(false);
+      }
+    },
+    [showToast],
+  );
+
+  useEffect(() => {
+    loadActiveAirQuality(activeLocation, false);
+  }, [activeLocation, loadActiveAirQuality]);
+
+  // Optionally fetch WAQI station observations only when enabled & configured
+  useEffect(() => {
+    if (provider !== 'waqi' || !capabilities.waqi) {
+      setWaqiData(null);
+      setWaqiError(null);
+      return;
+    }
+    let cancelled = false;
+    setIsLoadingWaqi(true);
+    setWaqiError(null);
+    fetchWaqiStation(activeLocation.latitude, activeLocation.longitude)
+      .then((data) => {
+        if (!cancelled) setWaqiData(data);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setWaqiData(null);
+          setWaqiError(err instanceof Error ? err.message : 'Station observation unavailable.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingWaqi(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [provider, capabilities.waqi, activeLocation]);
 
   // Sync theme class on <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    if (isDark) root.classList.add('dark');
+    else root.classList.remove('dark');
     try {
       window.localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
     } catch {
@@ -108,7 +219,7 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Persist user preferences
+  // Persist non-sensitive preferences & coordinate lists
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEYS.standard, standard);
@@ -119,27 +230,35 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEYS.activeCityId, activeCityId);
+      window.localStorage.setItem(STORAGE_KEYS.provider, provider);
     } catch {
       // ignore
     }
-  }, [activeCityId]);
+  }, [provider]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEYS.compareIds, JSON.stringify(compareIds));
+      window.localStorage.setItem(STORAGE_KEYS.activeLocation, JSON.stringify(activeLocation));
     } catch {
       // ignore
     }
-  }, [compareIds]);
+  }, [activeLocation]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEYS.recentIds, JSON.stringify(recentIds));
+      window.localStorage.setItem(STORAGE_KEYS.recentLocations, JSON.stringify(recentLocations));
     } catch {
       // ignore
     }
-  }, [recentIds]);
+  }, [recentLocations]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.compareLocations, JSON.stringify(compareLocations));
+    } catch {
+      // ignore
+    }
+  }, [compareLocations]);
 
   // Sync route with browser hash
   useEffect(() => {
@@ -154,126 +273,95 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const activeCity = cities.find((c) => c.id === activeCityId) ?? cities[0];
-
-  const handleSelectCity = useCallback((city: CityAirData) => {
-    setActiveCityId(city.id);
-    setRecentIds((prev) => [city.id, ...prev.filter((id) => id !== city.id)].slice(0, 6));
+  const handleSelectLocation = useCallback((loc: LocationRef) => {
+    setActiveLocation(loc);
+    setRecentLocations((prev) =>
+      [loc, ...prev.filter((p) => p.id !== loc.id && `${p.latitude.toFixed(3)},${p.longitude.toFixed(3)}` !== `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)}`)].slice(0, 8),
+    );
   }, []);
 
-  const handleSelectGeoLocation = useCallback(
-    async (geo: GeoSearchResult) => {
-      const existing = cities.find((c) => c.id === geo.id);
-      if (existing) {
-        handleSelectCity(existing);
-        showToast(`Loaded ${existing.name}, ${existing.country}`);
-        return;
-      }
-      setIsRefreshing(true);
-      try {
-        const live = await fetchOpenMeteoCityData({
-          id: geo.id,
-          name: geo.name,
-          region: geo.admin1 || '',
-          country: geo.country,
-          lat: geo.latitude,
-          lon: geo.longitude,
-          timezone: geo.timezone,
-        });
-        setCities((prev) => [live, ...prev.filter((c) => c.id !== live.id)]);
-        handleSelectCity(live);
-        showToast(`Live telemetry synced for ${live.name}, ${live.country}`);
-      } catch {
-        showToast('Unable to fetch live data for that location right now.', 'warn');
-      } finally {
-        setIsRefreshing(false);
-      }
-    },
-    [cities, handleSelectCity, showToast],
-  );
+  const handleRemoveRecentLocation = useCallback((id: string) => {
+    setRecentLocations((prev) => prev.filter((p) => p.id !== id));
+  }, []);
 
   const handleQuickSearchFromLanding = useCallback(
     async (query: string) => {
-      const q = query.toLowerCase();
-      const localMatch = cities.find(
-        (c) =>
-          c.name.toLowerCase().includes(q) ||
-          c.country.toLowerCase().includes(q) ||
-          c.region.toLowerCase().includes(q),
-      );
-      if (localMatch) {
-        handleSelectCity(localMatch);
-        navigate('overview');
+      const trimmed = query.trim();
+      if (trimmed.length < 2) {
+        navigate('explore');
         return;
       }
       try {
-        const results = await searchLocations(query);
+        const results = await geocodeSearch(trimmed);
         if (results.length > 0) {
-          await handleSelectGeoLocation(results[0]);
+          const g = results[0];
+          handleSelectLocation({
+            id: g.id,
+            name: g.name,
+            admin1: g.admin1 ?? null,
+            country: g.country,
+            latitude: g.latitude,
+            longitude: g.longitude,
+            timezone: g.timezone ?? null,
+          });
           navigate('overview');
           return;
         }
-      } catch {
-        // fall through to explore view
+        showToast(`No locations found for "${trimmed}".`, 'warn');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Unable to search locations.', 'warn');
       }
       navigate('explore');
     },
-    [cities, handleSelectCity, handleSelectGeoLocation, navigate],
+    [handleSelectLocation, navigate, showToast],
   );
 
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      const live = await fetchOpenMeteoCityData({
-        id: activeCity.id,
-        name: activeCity.name,
-        region: activeCity.region,
-        country: activeCity.country,
-        lat: activeCity.lat,
-        lon: activeCity.lon,
-        timezone: activeCity.timezone,
-      });
-      setCities((prev) => prev.map((c) => (c.id === live.id ? live : c)));
-      showToast(`Air quality telemetry refreshed for ${live.name}.`);
-    } catch {
-      showToast('Using cached station data — Open-Meteo is unreachable right now.', 'warn');
-    } finally {
-      setIsRefreshing(false);
-    }
-  }, [activeCity, showToast]);
-
   const handleAddCompare = useCallback(
-    (cityId: string) => {
-      setCompareIds((prev) => {
-        if (prev.includes(cityId) || prev.length >= 5) return prev;
-        return [...prev, cityId];
+    (loc: LocationRef) => {
+      setCompareLocations((prev) => {
+        if (prev.some((p) => p.id === loc.id)) return prev;
+        if (prev.length >= 5) {
+          showToast('Maximum of 5 locations can be compared.', 'warn');
+          return prev;
+        }
+        showToast(`Added ${loc.name} to comparison.`);
+        return [...prev, loc];
       });
-      showToast('Added city to comparison matrix.');
     },
     [showToast],
   );
 
-  const handleRemoveCompare = useCallback((cityId: string) => {
-    setCompareIds((prev) => (prev.length > 2 ? prev.filter((id) => id !== cityId) : prev));
-  }, []);
-
-  const handleToggleCompare = useCallback(
-    (cityId: string) => {
-      setCompareIds((prev) => {
-        if (prev.includes(cityId)) {
-          if (prev.length <= 2) {
-            showToast('Keep at least 2 cities in comparison.', 'warn');
-            return prev;
-          }
-          showToast('Removed city from comparison.');
-          return prev.filter((id) => id !== cityId);
-        }
-        if (prev.length >= 5) {
-          showToast('Maximum of 5 cities can be compared.', 'warn');
+  const handleRemoveCompare = useCallback(
+    (id: string) => {
+      setCompareLocations((prev) => {
+        if (prev.length <= 2) {
+          showToast('Keep at least 2 locations in comparison.', 'warn');
           return prev;
         }
-        showToast('Added city to comparison.');
-        return [...prev, cityId];
+        return prev.filter((p) => p.id !== id);
+      });
+    },
+    [showToast],
+  );
+
+  const handleToggleCompare = useCallback(
+    (loc: LocationRef) => {
+      setCompareLocations((prev) => {
+        const exists = prev.some((p) => p.id === loc.id);
+        if (exists) {
+          if (prev.length <= 2) {
+            showToast('Keep at least 2 locations in comparison.', 'warn');
+            return prev;
+          }
+          showToast(`Removed ${loc.name} from comparison.`);
+          return prev.filter((p) => p.id !== loc.id);
+        }
+        if (prev.length >= 5) {
+          showToast('Maximum of 5 locations can be compared.', 'warn');
+          return prev;
+        }
+        showToast(`Added ${loc.name} to comparison.`);
+        return [...prev, loc];
       });
     },
     [showToast],
@@ -281,41 +369,49 @@ export default function App() {
 
   const handleResetDefaults = useCallback(() => {
     setIsDark(true);
-    setStandard('US EPA');
-    setActiveCityId('bengaluru');
-    setCompareIds(['bengaluru', 'new-delhi', 'london', 'tokyo']);
-    setRecentIds(['bengaluru', 'new-delhi', 'london', 'tokyo']);
-    setCities(DEFAULT_CITIES);
+    setStandard('India CPCB');
+    setProvider('open-meteo');
+    setActiveLocation(DEFAULT_LOCATION);
+    setRecentLocations([DEFAULT_LOCATION]);
+    setCompareLocations(DEFAULT_COMPARE_LOCATIONS);
     showToast('Preferences reset to defaults.');
   }, [showToast]);
+
+  const toastNode = toast ? (
+    <div
+      role="status"
+      className={`fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-surface-elevated border ${
+        toast.tone === 'warn' ? 'border-warning/60' : 'border-primary/50'
+      } text-text-primary px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-medium shadow-xl`}
+    >
+      {toast.tone === 'warn' ? (
+        <AlertCircle className="w-4 h-4 text-warning shrink-0" />
+      ) : (
+        <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+      )}
+      <span>{toast.message}</span>
+    </div>
+  ) : null;
 
   if (route === 'landing') {
     return (
       <>
         <LandingPage
           onNavigate={navigate}
-          cities={cities}
-          featuredCity={activeCity}
+          featuredLocation={activeLocation}
+          airQuality={airQuality}
+          isLoading={isLoadingAq}
+          error={aqError}
           standard={standard}
           isDark={isDark}
           onToggleTheme={() => setIsDark((d) => !d)}
           onQuickSearchCity={handleQuickSearchFromLanding}
+          onSelectLocation={(loc) => {
+            handleSelectLocation(loc);
+            navigate('overview');
+          }}
         />
-        {toast && (
-          <div
-            role="status"
-            className={`fixed bottom-6 right-6 z-50 bg-surface-elevated border ${
-              toast.tone === 'warn' ? 'border-warning/60' : 'border-primary/50'
-            } text-text-primary px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-medium shadow-xl`}
-          >
-            {toast.tone === 'warn' ? (
-              <AlertCircle className="w-4 h-4 text-warning shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-            )}
-            <span>{toast.message}</span>
-          </div>
-        )}
+        {toastNode}
       </>
     );
   }
@@ -325,83 +421,96 @@ export default function App() {
       <AppShell
         route={route}
         onNavigate={navigate}
-        activeCity={activeCity}
-        cities={cities}
-        standard={standard}
+        activeLocation={activeLocation}
+        airQuality={airQuality}
+        provider={provider}
+        capabilities={capabilities}
         isDark={isDark}
         onToggleTheme={() => setIsDark((d) => !d)}
-        onSelectCity={handleSelectCity}
-        onSelectGeoLocation={handleSelectGeoLocation}
-        onRefresh={handleRefresh}
-        isRefreshing={isRefreshing}
+        onSelectLocation={handleSelectLocation}
+        onRefresh={() => loadActiveAirQuality(activeLocation, true)}
+        isRefreshing={isLoadingAq}
       >
         {route === 'overview' && (
-          <OverviewDashboard city={activeCity} standard={standard} onNavigate={navigate} />
+          <OverviewDashboard
+            location={activeLocation}
+            airQuality={airQuality}
+            isLoading={isLoadingAq}
+            error={aqError}
+            onRetry={() => loadActiveAirQuality(activeLocation, true)}
+            standard={standard}
+            provider={provider}
+            waqiData={waqiData}
+            waqiError={waqiError}
+            isLoadingWaqi={isLoadingWaqi}
+            geminiAvailable={capabilities.gemini}
+            onNavigate={navigate}
+          />
         )}
         {route === 'explore' && (
           <ExploreLocations
-            cities={cities}
-            activeCity={activeCity}
-            compareIds={compareIds}
-            recentCityIds={recentIds}
+            activeLocation={activeLocation}
+            activeAirQuality={airQuality}
+            recentLocations={recentLocations}
+            compareLocations={compareLocations}
             standard={standard}
-            onSelectCity={handleSelectCity}
-            onSelectGeoLocation={handleSelectGeoLocation}
+            onSelectLocation={handleSelectLocation}
+            onRemoveRecent={handleRemoveRecentLocation}
             onToggleCompare={handleToggleCompare}
             onNavigate={navigate}
           />
         )}
         {route === 'aqi-calculator' && (
-          <AqiCalculator activeCity={activeCity} defaultStandard={standard} />
+          <AqiCalculator
+            activeLocation={activeLocation}
+            airQuality={airQuality}
+            defaultStandard={standard}
+          />
         )}
         {route === 'cigarette-calculator' && (
-          <CigaretteCalculator cities={cities} activeCity={activeCity} />
+          <CigaretteCalculator
+            activeLocation={activeLocation}
+            airQuality={airQuality}
+            onSelectLocation={handleSelectLocation}
+          />
         )}
         {route === 'compare' && (
           <CompareLocations
-            cities={cities}
-            compareIds={compareIds}
+            compareLocations={compareLocations}
             standard={standard}
-            onAddCity={handleAddCompare}
-            onRemoveCity={handleRemoveCompare}
+            geminiAvailable={capabilities.gemini}
+            onAddLocation={handleAddCompare}
+            onRemoveLocation={handleRemoveCompare}
           />
         )}
         {route === 'trends' && (
           <AirQualityTrends
-            cities={cities}
-            activeCity={activeCity}
+            activeLocation={activeLocation}
             standard={standard}
-            onSelectCity={handleSelectCity}
+            onSelectLocation={handleSelectLocation}
           />
         )}
-        {route === 'forecast' && <ForecastView city={activeCity} standard={standard} />}
+        {route === 'forecast' && (
+          <ForecastView
+            location={activeLocation}
+            standard={standard}
+          />
+        )}
         {(route === 'methodology' || route === 'settings') && (
           <MethodologySettings
             focusSettings={route === 'settings'}
             standard={standard}
             onChangeStandard={setStandard}
+            provider={provider}
+            onChangeProvider={setProvider}
+            capabilities={capabilities}
             isDark={isDark}
             onToggleTheme={() => setIsDark((d) => !d)}
             onResetDefaults={handleResetDefaults}
           />
         )}
       </AppShell>
-
-      {toast && (
-        <div
-          role="status"
-          className={`fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-surface-elevated border ${
-            toast.tone === 'warn' ? 'border-warning/60' : 'border-primary/50'
-          } text-text-primary px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-medium shadow-xl`}
-        >
-          {toast.tone === 'warn' ? (
-            <AlertCircle className="w-4 h-4 text-warning shrink-0" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
+      {toastNode}
     </>
   );
 }

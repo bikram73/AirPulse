@@ -1,0 +1,111 @@
+{
+  "standard": "US EPA AQI (2024 Updated PM2.5)",
+  "scale": { "min": 0, "max": 500 },
+  "categories": [
+    { "key": "good", "label": "Good", "min": 0, "max": 50 },
+    { "key": "satisfactory", "label": "Moderate", "min": 51, "max": 100 },
+    { "key": "moderate", "label": "Unhealthy for Sensitive Groups", "min": 101, "max": 150 },
+    { "key": "poor", "label": "Unhealthy", "min": 151, "max": 200 },
+    { "key": "very-poor", "label": "Very Unhealthy", "min": 201, "max": 300 },
+    { "key": "severe", "label": "Hazardous", "min": 301, "max": 500 }
+  ],
+  "pollutants": {
+    "pm25": {
+      "label": "PM2.5",
+      "unit": "µg/m³",
+      "averaging_period": "24-hour",
+      "truncate_decimals": 1,
+      "breakpoints": [
+        [0.0, 9.0, 0, 50],
+        [9.1, 35.4, 51, 100],
+        [35.5, 55.4, 101, 150],
+        [55.5, 125.4, 151, 200],
+        [125.5, 225.4, 201, 300],
+        [225.5, 325.4, 301, 400],
+        [325.5, 500.4, 401, 500]
+      ]
+    },
+    "pm10": {
+      "label": "PM10",
+      "unit": "µg/m³",
+      "averaging_period": "24-hour",
+      "truncate_decimals": 0,
+      "breakpoints": [
+        [0, 54, 0, 50],
+        [55, 154, 51, 100],
+        [155, 254, 101, 150],
+        [255, 354, 151, 200],
+        [355, 424, 201, 300],
+        [425, 504, 301, 400],
+        [505, 604, 401, 500]
+      ]
+    },
+    "o3": {
+      "label": "O3",
+      "unit": "µg/m³",
+      "conversion_note": "Approximate conversion from µg/m³ to ppm at 25°C, 1 atm (1 ppm O3 ≈ 1963 µg/m³).",
+      "averaging_period": "8-hour",
+      "divisor": 1963,
+      "truncate_decimals": 3,
+      "breakpoints": [
+        [0.0, 0.054, 0, 50],
+        [0.055, 0.07, 51, 100],
+        [0.071, 0.085, 101, 150],
+        [0.086, 0.105, 151, 200],
+        [0.106, 0.2, 201, 300],
+        [0.201, 0.404, 301, 500]
+      ]
+    },
+    "no2": {
+      "label": "NO2",
+      "unit": "µg/m³",
+      "conversion_note": "Approximate conversion from µg/m³ to ppb at 25°C, 1 atm (1 ppb NO2 ≈ 1.88 µg/m³).",
+      "averaging_period": "1-hour",
+      "divisor": 1.88,
+      "truncate_decimals": 0,
+      "breakpoints": [
+        [0, 53, 0, 50],
+        [54, 100, 51, 100],
+        [101, 360, 101, 150],
+        [361, 649, 151, 200],
+        [650, 1249, 201, 300],
+        [1250, 1649, 301, 400],
+        [1650, 2049, 401, 500]
+      ]
+    },
+    "so2": {
+      "label": "SO2",
+      "unit": "µg/m³",
+      "conversion_note": "Approximate conversion from µg/m³ to ppb at 25°C, 1 atm (1 ppb SO2 ≈ 2.62 µg/m³).",
+      "averaging_period": "1-hour",
+      "divisor": 2.62,
+      "truncate_decimals": 0,
+      "breakpoints": [
+        [0, 35, 0, 50],
+        [36, 75, 51, 100],
+        [76, 185, 101, 150],
+        [186, 304, 151, 200],
+        [305, 604, 201, 300],
+        [605, 804, 301, 400],
+        [805, 1004, 401, 500]
+      ]
+    },
+    "co": {
+      "label": "CO",
+      "unit": "µg/m³",
+      "conversion_note": "Approximate conversion from µg/m³ to ppm at 25°C, 1 atm (1 ppm CO ≈ 1145 µg/m³).",
+      "averaging_period": "8-hour",
+      "divisor": 1145,
+      "truncate_decimals": 1,
+      "breakpoints": [
+        [0.0, 4.4, 0, 50],
+        [4.5, 9.4, 51, 100],
+        [9.5, 12.4, 101, 150],
+        [12.5, 15.4, 151, 200],
+        [15.5, 30.4, 201, 300],
+        [30.5, 40.4, 301, 400],
+        [40.5, 50.4, 401, 500]
+      ]
+    }
+  }
+}

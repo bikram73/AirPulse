@@ -18,21 +18,29 @@ import {
   X,
   Contrast,
 } from 'lucide-react';
-import { AppRoute, AqiStandard, CityAirData, GeoSearchResult } from '../types/airpulse';
-import { getAqiCategory, getDisplayAqi } from '../lib/aqi';
-import { searchLocations } from '../lib/openMeteo';
+import {
+  AirQualityPayload,
+  AppRoute,
+  DataProvider,
+  GeoSearchResult,
+  HealthCapabilities,
+  LocationRef,
+} from '../types/airpulse';
+import { formatLocationLabel } from '../data/quickLocations';
+import { formatTimestamp } from '../lib/aqi';
+import { geocodeSearch } from '../lib/apiClient';
 import { AirPulseLogo } from './AirPulseLogo';
 
 interface AppShellProps {
   route: AppRoute;
   onNavigate: (route: AppRoute) => void;
-  activeCity: CityAirData;
-  cities: CityAirData[];
-  standard: AqiStandard;
+  activeLocation: LocationRef;
+  airQuality: AirQualityPayload | null;
+  provider: DataProvider;
+  capabilities: HealthCapabilities;
   isDark: boolean;
   onToggleTheme: () => void;
-  onSelectCity: (city: CityAirData) => void;
-  onSelectGeoLocation: (geo: GeoSearchResult) => Promise<void>;
+  onSelectLocation: (loc: LocationRef) => void;
   onRefresh: () => void;
   isRefreshing: boolean;
   children: React.ReactNode;
@@ -60,13 +68,13 @@ const MOBILE_BOTTOM_ITEMS: Array<{ route: AppRoute; label: string; icon: React.C
 export function AppShell({
   route,
   onNavigate,
-  activeCity,
-  cities,
-  standard,
+  activeLocation,
+  airQuality,
+  provider,
+  capabilities,
   isDark,
   onToggleTheme,
-  onSelectCity,
-  onSelectGeoLocation,
+  onSelectLocation,
   onRefresh,
   isRefreshing,
   children,
@@ -76,6 +84,7 @@ export function AppShell({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [geoResults, setGeoResults] = useState<GeoSearchResult[]>([]);
   const [searchingGeo, setSearchingGeo] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,30 +102,30 @@ export function AppShell({
     if (trimmed.length < 2) {
       setGeoResults([]);
       setSearchingGeo(false);
+      setSearchError(null);
       return;
     }
+    let cancelled = false;
     const timer = window.setTimeout(async () => {
       setSearchingGeo(true);
+      setSearchError(null);
       try {
-        const res = await searchLocations(trimmed);
-        setGeoResults(res);
-      } catch {
-        setGeoResults([]);
+        const res = await geocodeSearch(trimmed);
+        if (!cancelled) setGeoResults(res);
+      } catch (err) {
+        if (!cancelled) {
+          setGeoResults([]);
+          setSearchError(err instanceof Error ? err.message : 'Search failed.');
+        }
       } finally {
-        setSearchingGeo(false);
+        if (!cancelled) setSearchingGeo(false);
       }
     }, 300);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [query]);
-
-  const filteredPresetCities = query.trim()
-    ? cities.filter(
-        (c) =>
-          c.name.toLowerCase().includes(query.toLowerCase()) ||
-          c.country.toLowerCase().includes(query.toLowerCase()) ||
-          c.region.toLowerCase().includes(query.toLowerCase()),
-      )
-    : cities.slice(0, 5);
 
   const handleNavClick = (target: AppRoute) => {
     onNavigate(target);
@@ -166,9 +175,13 @@ export function AppShell({
 
       <div className="border-t border-border-subtle pt-4 flex flex-col gap-3 mt-6">
         <div className="bg-surface-card border border-border-subtle rounded-lg p-3">
-          <span className="text-xs font-semibold text-primary block">Open-Meteo CAMS</span>
+          <span className="text-xs font-semibold text-primary block">
+            {provider === 'waqi' && capabilities.waqi ? 'WAQI Station + CAMS' : 'Open-Meteo CAMS'}
+          </span>
           <span className="text-xs text-text-secondary block mt-0.5">
-            Global 11km Atmospheric Model
+            {provider === 'waqi' && capabilities.waqi
+              ? 'Ground-station AQI feed enabled'
+              : 'Model-based estimates (no key needed)'}
           </span>
         </div>
         <div className="flex items-center justify-between px-1">
@@ -233,12 +246,12 @@ export function AppShell({
             <div className="flex items-center gap-2 min-w-0">
               <MapPin className="w-4 h-4 text-primary shrink-0" />
               <span className="font-headline text-base lg:text-lg font-semibold text-text-primary truncate">
-                {activeCity.fullName}
+                {formatLocationLabel(activeLocation)}
               </span>
             </div>
           </div>
 
-          {/* Global City Search (Desktop) */}
+          {/* Global Location Search (Desktop) */}
           <div ref={searchRef} className="hidden md:flex flex-1 max-w-md relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
             <input
@@ -249,70 +262,50 @@ export function AppShell({
                 setQuery(e.target.value);
                 setDropdownOpen(true);
               }}
-              placeholder="Search city, area or country..."
+              placeholder="Search city, town, state or country..."
               className="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-card text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-sm"
             />
-            {dropdownOpen && (
+            {dropdownOpen && query.trim().length >= 2 && (
               <div className="absolute left-0 right-0 top-12 bg-surface-elevated border border-border-subtle rounded-lg p-1.5 z-50 shadow-xl max-h-80 overflow-y-auto">
-                {filteredPresetCities.length > 0 && (
-                  <div className="mb-1">
-                    <div className="px-2.5 py-1 text-[11px] font-medium text-text-muted">
-                      Saved Stations
-                    </div>
-                    {filteredPresetCities.map((c) => {
-                      const val = getDisplayAqi(c, standard);
-                      const cat = getAqiCategory(val, standard);
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            onSelectCity(c);
-                            setQuery('');
-                            setDropdownOpen(false);
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-md hover:bg-surface-card text-sm text-text-primary flex items-center justify-between gap-2 cursor-pointer"
-                        >
-                          <span className="truncate">{c.fullName}</span>
-                          <span className={`text-xs font-semibold tabular-nums shrink-0 ${cat.textClass}`}>
-                            AQI {val}
-                          </span>
-                        </button>
-                      );
-                    })}
+                <div className="px-2.5 py-1 text-[11px] font-medium text-text-muted">
+                  {searchingGeo ? 'Searching Open-Meteo Geocoding...' : 'Search Results'}
+                </div>
+                {searchError && (
+                  <div className="px-3 py-2 text-xs text-danger">{searchError}</div>
+                )}
+                {!searchingGeo && !searchError && geoResults.length === 0 && (
+                  <div className="px-3 py-2 text-xs text-text-muted">
+                    No matching locations found.
                   </div>
                 )}
-
-                {query.trim().length >= 2 && (
-                  <div className="border-t border-border-subtle pt-1">
-                    <div className="px-2.5 py-1 text-[11px] font-medium text-text-muted">
-                      {searchingGeo ? 'Searching global cities...' : 'Global Locations (Open-Meteo)'}
-                    </div>
-                    {!searchingGeo && geoResults.length === 0 && (
-                      <div className="px-3 py-2 text-xs text-text-muted">
-                        No matching locations found.
-                      </div>
-                    )}
-                    {geoResults.map((geo) => (
-                      <button
-                        key={geo.id}
-                        type="button"
-                        onClick={async () => {
-                          setDropdownOpen(false);
-                          setQuery('');
-                          await onSelectGeoLocation(geo);
-                        }}
-                        className="w-full text-left px-3 py-2 rounded-md hover:bg-surface-card text-sm text-text-primary flex items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <span className="truncate">
-                          {geo.name}
-                          {geo.admin1 ? `, ${geo.admin1}` : ''}, {geo.country}
-                        </span>
-                        <span className="text-xs text-secondary shrink-0">Load live</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {geoResults.map((geo) => (
+                  <button
+                    key={geo.id}
+                    type="button"
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      setQuery('');
+                      onSelectLocation({
+                        id: geo.id,
+                        name: geo.name,
+                        admin1: geo.admin1 ?? null,
+                        country: geo.country,
+                        latitude: geo.latitude,
+                        longitude: geo.longitude,
+                        timezone: geo.timezone ?? null,
+                      });
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-md hover:bg-surface-card text-sm text-text-primary flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span className="truncate">
+                      {geo.name}
+                      {geo.admin1 && geo.admin1 !== geo.name ? `, ${geo.admin1}` : ''}, {geo.country}
+                    </span>
+                    <span className="text-[11px] text-text-muted tabular-nums shrink-0">
+                      {geo.latitude.toFixed(2)}, {geo.longitude.toFixed(2)}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -320,7 +313,7 @@ export function AppShell({
           {/* Actions */}
           <div className="flex items-center gap-2 shrink-0">
             <span className="hidden xl:inline text-xs text-text-muted tabular-nums whitespace-nowrap mr-1">
-              {activeCity.updatedAt}
+              {airQuality?.updated_at ? `Updated ${formatTimestamp(airQuality.updated_at)}` : 'Live sync'}
             </span>
             <button
               type="button"
@@ -347,9 +340,39 @@ export function AppShell({
         <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
           {children}
         </main>
+
+        {/* Required Open-Meteo & Copernicus CAMS Attribution Footer */}
+        <footer className="mt-auto border-t border-border-subtle bg-surface-secondary/60 px-4 lg:px-6 py-4">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-muted">
+            <p>
+              Air quality data provided by{' '}
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                Open-Meteo
+              </a>
+              , using{' '}
+              <a
+                href="https://atmosphere.copernicus.eu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                Copernicus Atmosphere Monitoring Service (CAMS)
+              </a>{' '}
+              data.
+            </p>
+            <p className="text-text-tertiary">
+              Model estimates — not official CPCB or EPA station readings.
+            </p>
+          </div>
+        </footer>
       </div>
 
-      {/* Mobile Bottom Navigation (matches Stitch Mobile Dashboard) */}
+      {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
         className="fixed bottom-0 left-0 right-0 z-40 h-16 bg-surface-secondary/95 backdrop-blur-md border-t border-border-subtle grid grid-cols-4 lg:hidden"

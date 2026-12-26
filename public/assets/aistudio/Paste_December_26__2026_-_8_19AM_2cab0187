@@ -1,0 +1,1229 @@
+
+PROJECT TITLE:
+AirPulse – AI-Powered Air Quality Intelligence & Cigarette Equivalence Calculator
+
+ROLE:
+Act as a senior full-stack developer, environmental data scientist, UI/UX designer, API integration engineer, and software architect.
+
+Build a complete, production-quality, responsive web application named AirPulse.
+
+The application must allow users to discover air quality in different locations around the world, calculate cigarette-equivalent particulate exposure using a scientifically documented formula, compare pollution between locations, and understand the potential health implications of air pollution.
+
+IMPORTANT DEVELOPMENT CONSTRAINTS:
+1. Build the complete working application.
+2. Use Python and Flask for the backend.
+3. Use HTML5, CSS3, and Vanilla JavaScript for the frontend.
+4. Use Google AI Studio for development.
+5. Do not implement any database.
+6. Do not implement user authentication or registration.
+7. Do not implement login, signup, password recovery, or user profiles.
+8. Do not use Firebase, Supabase, MongoDB, MySQL, PostgreSQL, or any other database.
+9. Do not create fake API responses or fake air-quality readings.
+10. All live environmental information must come from actual API providers.
+11. Use browser localStorage only for non-sensitive preferences and recently searched locations, if needed.
+12. The application must work without requiring an AI API key.
+13. AI-generated explanations must be optional and must never replace scientific calculations.
+14. All calculations must be performed using deterministic Python or JavaScript functions.
+15. Make every button, filter, chart, search field, and navigation element functional.
+
+==================================================
+1. PROJECT OVERVIEW
+==================================================
+
+AirPulse is a global air-quality monitoring and cigarette-equivalent exposure calculator.
+
+The primary objective is to help users understand the amount of particulate matter present in the air and visualize its approximate cigarette-equivalent exposure.
+
+Users should be able to:
+
+- Search any city, town, area, or geographical location.
+- Retrieve its geographical coordinates.
+- Fetch air-quality information from an external API.
+- Display the current modeled air-quality conditions.
+- Calculate an estimated AQI using an explicitly selected AQI standard.
+- Display PM2.5 and PM10 concentrations.
+- Calculate estimated cigarette-equivalent exposure.
+- Compare multiple cities.
+- View hourly and historical trends when available.
+- Display air-quality forecasts.
+- Understand health recommendations based on air-quality categories.
+
+The application should have a professional environmental intelligence dashboard.
+
+==================================================
+2. TECHNOLOGY STACK
+==================================================
+
+Frontend:
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Chart.js
+- Font Awesome or Lucide icons
+- Google Fonts
+
+Backend:
+- Python 3.10+
+- Flask
+- Flask-CORS if required
+- Requests
+- Python datetime
+- Python logging
+
+External APIs:
+
+PRIMARY PROVIDER:
+Open-Meteo Air Quality API
+
+Endpoint:
+https://air-quality-api.open-meteo.com/v1/air-quality
+
+GEOCODING PROVIDER:
+Open-Meteo Geocoding API
+
+Endpoint:
+https://geocoding-api.open-meteo.com/v1/search
+
+SECONDARY PROVIDER:
+World Air Quality Index API (WAQI)
+
+Endpoint:
+https://api.waqi.info/
+
+Use WAQI only when the user has configured a valid API token.
+
+Use environment variables for API credentials.
+
+Do not expose API tokens in frontend JavaScript.
+
+Open-Meteo should be the default provider.
+
+Clearly distinguish:
+- Model-based air-quality estimates.
+- Monitoring-station observations.
+- Forecast data.
+- Calculated AQI.
+- Provider-reported AQI.
+
+Never combine these different data types without identifying their sources.
+
+==================================================
+3. APPLICATION DESIGN AND THEME
+==================================================
+
+Create a premium environmental intelligence dashboard.
+
+DESIGN DIRECTION:
+
+Theme:
+Dark environmental intelligence dashboard.
+
+Primary background:
+#080D18
+
+Secondary background:
+#101827
+
+Card background:
+#151F30
+
+Elevated background:
+#1C293B
+
+Primary accent:
+#20D6A1
+
+Secondary accent:
+#42B8FF
+
+Warning:
+#F5B942
+
+Danger:
+#FF704F
+
+Critical:
+#E7475D
+
+Primary text:
+#F5F7FB
+
+Secondary text:
+#A4B0C0
+
+Borders:
+#29374A
+
+DESIGN REQUIREMENTS:
+
+- Premium glassmorphism cards.
+- Smooth gradients.
+- Subtle animated backgrounds.
+- Modern dashboard layouts.
+- Rounded cards.
+- Consistent spacing.
+- Clean typography.
+- Professional icons.
+- Smooth transitions.
+- Responsive layouts.
+- Animated numerical counters.
+- Attractive loading skeletons.
+- Toast notifications.
+- Custom tooltips.
+- Interactive charts.
+
+Avoid excessive animations and unnecessary visual effects.
+
+Create both dark and light themes.
+
+==================================================
+4. APPLICATION PAGES AND NAVIGATION
+==================================================
+
+Create the following main sections:
+
+1. Overview Dashboard
+2. Explore Locations
+3. AQI Calculator
+4. Cigarette Equivalence Calculator
+5. Location Comparison
+6. Air Quality Trends
+7. Forecast
+8. Methodology & Information
+
+Use a modern sidebar on desktop and a responsive navigation menu on mobile.
+
+==================================================
+5. OVERVIEW DASHBOARD
+==================================================
+
+Create the main dashboard with the following components.
+
+A. GLOBAL LOCATION SEARCH
+
+Create a prominent location search bar.
+
+Users can search:
+- Bengaluru
+- Delhi
+- Mumbai
+- Kolkata
+- Chennai
+- Hyderabad
+- London
+- New York
+- Tokyo
+- Beijing
+- Any supported city or geographical location.
+
+Requirements:
+
+- Search using the Geocoding API.
+- Display autocomplete suggestions.
+- Show city, state, and country.
+- Display coordinates where useful.
+- Allow users to select a location.
+- Fetch air-quality information after selection.
+- Handle ambiguous city names.
+- Do not return invented locations.
+- Display a useful error if no location is found.
+
+B. AQI OVERVIEW CARD
+
+Display:
+
+- Overall AQI value.
+- AQI category.
+- AQI standard.
+- Dominant pollutant, when determinable.
+- Location name.
+- Last updated timestamp.
+- Data provider.
+- Data source type.
+
+Use large numerical typography.
+
+C. POLLUTANT CARDS
+
+Display:
+
+- PM2.5.
+- PM10.
+- Carbon Monoxide.
+- Nitrogen Dioxide.
+- Sulphur Dioxide.
+- Ozone.
+
+Show the concentration and measurement unit.
+
+Use separate cards for every pollutant.
+
+D. CIGARETTE EQUIVALENCE CARD
+
+Display:
+
+Estimated cigarette-equivalent exposure per day.
+
+Example:
+
+PM2.5: 88 µg/m³
+
+Estimated cigarette-equivalent:
+4.00 cigarettes/day
+
+Include a small information icon explaining the formula.
+
+Important:
+This is an educational exposure comparison, not a literal cigarette count or a medical equivalence.
+
+E. ADDITIONAL INFORMATION
+
+Display:
+- Current location.
+- Temperature only if a suitable weather API is integrated.
+- AQI category.
+- PM2.5.
+- PM10.
+- Dominant pollutant.
+- Health advisory.
+- Provider information.
+
+==================================================
+6. EXPLORE LOCATIONS MODULE
+==================================================
+
+This is one of the most important modules.
+
+Allow users to retrieve AQI information for different locations worldwide.
+
+FUNCTIONAL REQUIREMENTS:
+
+1. Search for a city using its name.
+2. Retrieve its latitude and longitude.
+3. Fetch air-quality information.
+4. Display AQI and pollutants.
+5. Display estimated cigarette equivalence.
+6. Save the selected location in recent searches.
+7. Allow users to remove recent searches.
+8. Allow users to add locations to a temporary comparison list.
+9. Allow users to search for another city without refreshing the entire application.
+
+Create a location results interface with:
+
+- City name.
+- State.
+- Country.
+- AQI.
+- AQI category.
+- PM2.5.
+- PM10.
+- Estimated cigarettes/day.
+- Last updated time.
+
+Include a global map if feasible.
+
+Use Leaflet with OpenStreetMap tiles.
+
+Display location markers with AQI category colors.
+
+When a marker is selected, show the corresponding location details.
+
+Do not display a marker or AQI value unless its location and data are available.
+
+==================================================
+7. AQI CALCULATION ENGINE
+==================================================
+
+Implement a dedicated AQI calculation module.
+
+Support two explicitly selectable standards:
+
+A. INDIA CPCB AQI
+B. US EPA AQI
+
+IMPORTANT:
+Never treat different AQI standards as interchangeable.
+
+INDIA CPCB CALCULATION:
+
+Use the official CPCB pollutant-specific breakpoint tables.
+
+Pollutants:
+- PM2.5
+- PM10
+- NO2
+- SO2
+- CO
+- O3
+- NH3
+- Pb
+
+Sub-index formula:
+
+Ip = [(IHI - ILO) / (BHI - BLO)] × (Cp - BLO) + ILO
+
+Where:
+
+Ip = Pollutant sub-index.
+
+Cp = Measured pollutant concentration.
+
+BLO = Lower concentration breakpoint.
+
+BHI = Upper concentration breakpoint.
+
+ILO = Lower AQI breakpoint.
+
+IHI = Upper AQI breakpoint.
+
+Final AQI:
+
+AQI = MAX(all valid pollutant sub-indices)
+
+Implement the CPCB averaging-period and minimum-data requirements.
+
+Use the official concentration breakpoints:
+
+AQI categories:
+- Good: 0–50
+- Satisfactory: 51–100
+- Moderate: 101–200
+- Poor: 201–300
+- Very Poor: 301–400
+- Severe: 401–500
+
+For pollutant concentrations beyond the highest breakpoint, follow the documented standard's upper-range treatment.
+
+Do not calculate an official CPCB AQI when required pollutant measurements, averaging periods, or data completeness conditions are not satisfied.
+
+US EPA AQI:
+
+Implement the current official US EPA breakpoint tables and pollutant-specific concentration truncation and rounding requirements.
+
+Do not reuse CPCB breakpoints for US AQI.
+
+Display which standard was used.
+
+IMPORTANT DATA VALIDATION:
+
+Open-Meteo forecast/model data must not automatically be represented as official regulatory monitoring data.
+
+If the source does not provide the required data and averaging periods for an official standard, display:
+
+"Standard AQI calculation unavailable for this dataset."
+
+You may separately display provider-reported US AQI or European AQI when available.
+
+Do not silently substitute one AQI standard for another.
+
+==================================================
+8. CIGARETTE EQUIVALENCE CALCULATOR
+==================================================
+
+This is the signature feature of AirPulse.
+
+Use the Berkeley Earth educational approximation.
+
+REFERENCE:
+Approximately 22 µg/m³ of PM2.5 sustained over 24 hours corresponds to one cigarette per day in the published comparison.
+
+FORMULA 1: DAILY EQUIVALENCE
+
+Cigarette-equivalent per day:
+
+C = Average PM2.5 / 22
+
+Example:
+
+PM2.5 = 88 µg/m³
+
+C = 88 / 22
+
+C = 4 cigarette-equivalents per day.
+
+FORMULA 2: SELECTED EXPOSURE DURATION
+
+Cigarette-equivalent exposure:
+
+C = (PM2.5 × Exposure Hours) / (22 × 24)
+
+Example:
+
+PM2.5 = 88 µg/m³
+
+Exposure duration = 8 hours
+
+C = (88 × 8) / (22 × 24)
+
+C = 1.33 cigarette-equivalents.
+
+FORMULA 3: CUMULATIVE EXPOSURE
+
+For varying hourly PM2.5:
+
+Cumulative equivalent =
+SUM(PM2.5 hourly × exposure duration in hours) / (22 × 24)
+
+Only calculate using actual available hourly values.
+
+Handle missing hourly values without treating missing data as zero.
+
+Do not extrapolate missing observations silently.
+
+CALCULATOR INTERFACE:
+
+Create an attractive interactive calculator.
+
+Inputs:
+
+1. Location.
+2. PM2.5 concentration.
+3. Exposure duration.
+4. Exposure period.
+
+Allow users to:
+- Select a searched location.
+- Automatically populate PM2.5.
+- Enter a manual PM2.5 value.
+- Select 1 hour, 4 hours, 8 hours, 12 hours, or 24 hours.
+- Enter a custom duration.
+- Calculate the equivalent.
+- Reset the calculator.
+
+Display:
+
+- PM2.5 concentration.
+- Exposure duration.
+- Estimated cigarette-equivalent exposure.
+- Daily equivalent.
+- Calculation formula.
+- Scientific explanation.
+- Data source.
+
+Use an animated calculation result.
+
+Include the disclaimer:
+
+"This cigarette-equivalent figure is an approximate educational comparison based on PM2.5 exposure. It does not mean that air pollution and tobacco smoking are medically identical. Actual health effects depend on exposure duration, particle composition, individual susceptibility, and other environmental factors."
+
+Never tell users that a particular AQI means they have smoked a specific number of cigarettes.
+
+The calculation must use PM2.5 concentration, not the AQI number.
+
+==================================================
+9. LOCATION COMPARISON MODULE
+==================================================
+
+Allow users to compare at least 2 and up to 5 locations.
+
+Example:
+- Bengaluru
+- Delhi
+- Mumbai
+- Kolkata
+- Chennai
+
+For each location display:
+
+- AQI.
+- AQI standard.
+- PM2.5.
+- PM10.
+- Dominant pollutant.
+- Cigarette-equivalent/day.
+- Data provider.
+- Data timestamp.
+
+Create comparison charts using Chart.js.
+
+Charts:
+
+1. AQI comparison.
+2. PM2.5 comparison.
+3. PM10 comparison.
+4. Cigarette-equivalent comparison.
+
+Create a clear comparison table.
+
+Highlight:
+- Lowest PM2.5.
+- Highest PM2.5.
+- Lowest AQI.
+- Highest AQI.
+
+Only compare AQI values calculated using the same standard.
+
+If different sources or data timestamps are used, clearly identify them.
+
+==================================================
+10. AIR QUALITY TRENDS
+==================================================
+
+Create an interactive historical and hourly trends page.
+
+Display:
+
+- Hourly PM2.5.
+- Hourly PM10.
+- Hourly AQI, when available.
+- Daily average PM2.5.
+- Daily cigarette-equivalent estimates.
+
+Use Chart.js.
+
+Allow time filters:
+
+- Last 24 hours.
+- Last 48 hours.
+- Last 7 days.
+- Last 30 days, only when supported by the data source.
+
+Important:
+
+Use only the historical periods supported by the actual API.
+
+Do not fabricate historical measurements.
+
+Differentiate archived observations from historical model/reanalysis data.
+
+Include date and time on the X-axis.
+
+Show units on the Y-axis.
+
+Provide chart tooltips.
+
+==================================================
+11. AIR QUALITY FORECAST
+==================================================
+
+Integrate the Open-Meteo forecast API.
+
+Display available forecast data for up to 5–7 days.
+
+Include:
+
+- Forecast date.
+- Forecast time.
+- PM2.5.
+- PM10.
+- US AQI if provided.
+- European AQI if provided.
+- Estimated cigarette-equivalent for a 24-hour exposure at the forecast concentration.
+
+Create:
+- Forecast line charts.
+- Daily forecast cards.
+- Pollution trend indicators.
+- Health advisories.
+
+Clearly mark forecast data as predictions, not confirmed measurements.
+
+Do not calculate a full-day equivalence from a single hourly reading without labeling it as an assumed constant-concentration scenario.
+
+==================================================
+12. HEALTH RECOMMENDATIONS
+==================================================
+
+Build a rule-based health advisory engine.
+
+For India CPCB AQI categories:
+
+GOOD (0–50):
+Air quality is considered good. Normal outdoor activities are generally appropriate.
+
+SATISFACTORY (51–100):
+Generally acceptable, but unusually sensitive individuals may experience minor discomfort.
+
+MODERATE (101–200):
+People with asthma, lung disease, children, and older adults should consider reducing prolonged outdoor exertion.
+
+POOR (201–300):
+Prolonged outdoor exposure may cause discomfort. Consider limiting strenuous outdoor activities.
+
+VERY POOR (301–400):
+Reduce prolonged outdoor exposure, especially for sensitive groups.
+
+SEVERE (401–500):
+Recommend avoiding strenuous outdoor activity and following local public-health guidance.
+
+Clearly distinguish general educational guidance from individualized medical advice.
+
+If the data is missing, do not generate an AQI-based advisory.
+
+==================================================
+13. AI-POWERED EXPLANATION MODULE
+==================================================
+
+Add an optional AI explanation feature.
+
+Purpose:
+
+Allow users to understand the air-quality information in simple language.
+
+The AI should receive only validated application data.
+
+It can generate:
+
+- Simple AQI explanations.
+- Dominant pollutant explanations.
+- PM2.5 explanations.
+- Location comparison summaries.
+- General health-awareness guidance.
+- Pollution trend summaries.
+
+Example:
+
+"The selected location currently has elevated PM2.5 concentration. Fine particles can penetrate deep into the respiratory system. Consider reducing prolonged strenuous outdoor activity, especially if you are sensitive to air pollution."
+
+Requirements:
+
+- Use the Gemini API only if an API key is configured.
+- Store the Gemini key in the backend environment.
+- Never expose the key in frontend JavaScript.
+- Make the AI feature optional.
+- The application must continue working without Gemini.
+- Never ask the AI to calculate the AQI.
+- Never ask the AI to invent pollutant measurements.
+- Never allow the AI to modify the actual calculation results.
+- Do not provide medical diagnoses.
+
+==================================================
+14. BACKEND API ARCHITECTURE
+==================================================
+
+Build Flask REST API endpoints.
+
+GET /api/health
+
+Purpose:
+Check application backend availability.
+
+GET /api/geocode?q={location}
+
+Purpose:
+Search locations through Open-Meteo Geocoding API.
+
+GET /api/air-quality?latitude={lat}&longitude={lon}
+
+Purpose:
+Retrieve current and hourly pollutant information.
+
+GET /api/aqi?latitude={lat}&longitude={lon}&standard={standard}
+
+Purpose:
+Calculate or retrieve AQI according to the selected standard.
+
+GET /api/forecast?latitude={lat}&longitude={lon}&days={days}
+
+Purpose:
+Retrieve supported air-quality forecast information.
+
+GET /api/history?latitude={lat}&longitude={lon}&days={days}
+
+Purpose:
+Retrieve supported past hourly data.
+
+POST /api/calculate/cigarette-equivalent
+
+Purpose:
+Calculate cigarette-equivalent exposure.
+
+Example request:
+
+{
+  "pm25": 88,
+  "exposure_hours": 8
+}
+
+Example response:
+
+{
+  "pm25": 88,
+  "exposure_hours": 8,
+  "daily_equivalent": 4.0,
+  "exposure_equivalent": 1.33,
+  "unit": "estimated cigarette-equivalents",
+  "reference_pm25": 22,
+  "scientific_basis": "Berkeley Earth approximation"
+}
+
+POST /api/compare
+
+Purpose:
+Compare multiple selected locations.
+
+POST /api/ai/explain
+
+Purpose:
+Generate an optional Gemini-powered explanation.
+
+Backend requirements:
+
+- Input validation.
+- Coordinate validation.
+- API timeout handling.
+- HTTP error handling.
+- Safe JSON parsing.
+- Rate-limit awareness.
+- Appropriate logging.
+- No API credentials in frontend.
+- Consistent response structures.
+- Appropriate HTTP status codes.
+- Graceful fallback when a provider is unavailable.
+
+==================================================
+15. API INTEGRATION REQUIREMENTS
+==================================================
+
+OPEN-METEO GEOCODING:
+
+Use:
+https://geocoding-api.open-meteo.com/v1/search
+
+Search using the location name.
+
+Retrieve:
+- Name.
+- Latitude.
+- Longitude.
+- Country.
+- Administrative region.
+- Timezone where available.
+
+OPEN-METEO AIR QUALITY:
+
+Use:
+https://air-quality-api.open-meteo.com/v1/air-quality
+
+Request supported variables:
+
+current:
+- pm2_5
+- pm10
+- carbon_monoxide
+- nitrogen_dioxide
+- sulphur_dioxide
+- ozone
+- us_aqi
+- european_aqi
+
+hourly:
+- pm2_5
+- pm10
+- carbon_monoxide
+- nitrogen_dioxide
+- sulphur_dioxide
+- ozone
+- us_aqi
+- european_aqi
+
+Set the correct timezone.
+
+Use past_days and forecast_days only within the documented API limits.
+
+Do not assume the current API value is a ground-monitor reading.
+
+Use actual returned timestamps.
+
+Handle null pollutant values correctly.
+
+WAQI INTEGRATION:
+
+Implement an optional secondary provider.
+
+Use an environment variable:
+
+WAQI_API_TOKEN=
+
+Allow the user to select the provider when the token is configured.
+
+Never embed the token in frontend source code.
+
+Clearly display the station name and timestamp for station observations.
+
+If no token is available, disable the provider option with a clear explanation.
+
+==================================================
+16. FILE STRUCTURE
+==================================================
+
+Create a well-organized project structure:
+
+AirPulse_AI/
+
+    app.py
+
+    requirements.txt
+
+    .env.example
+
+    .gitignore
+
+    README.md
+
+    config/
+        settings.py
+
+    services/
+        geocoding_service.py
+        open_meteo_service.py
+        waqi_service.py
+        aqi_service.py
+        cigarette_service.py
+        forecast_service.py
+        history_service.py
+        ai_service.py
+
+    utils/
+        validators.py
+        formatters.py
+        error_handler.py
+        logger.py
+
+    data/
+        cpcb_breakpoints.json
+        us_epa_breakpoints.json
+
+    templates/
+        index.html
+
+    static/
+        css/
+            style.css
+            dashboard.css
+            responsive.css
+
+        js/
+            app.js
+            api.js
+            dashboard.js
+            location-search.js
+            aqi-calculator.js
+            cigarette-calculator.js
+            comparison.js
+            charts.js
+            forecast.js
+            history.js
+            theme.js
+
+        assets/
+            logo.svg
+            icons/
+
+    tests/
+        test_aqi.py
+        test_cigarette.py
+        test_geocoding.py
+        test_api.py
+        test_validation.py
+
+Do not create unnecessary folders or files.
+
+Keep the code modular and maintainable.
+
+==================================================
+17. USER EXPERIENCE REQUIREMENTS
+==================================================
+
+Implement:
+
+- Responsive desktop dashboard.
+- Responsive tablet dashboard.
+- Mobile-friendly navigation.
+- Search autocomplete.
+- Loading skeletons.
+- Empty states.
+- API error messages.
+- Retry buttons.
+- Toast notifications.
+- Chart loading states.
+- Dark/light theme switch.
+- Recent location searches.
+- Clear comparison selection.
+- Reset calculator button.
+- Accessible labels.
+- Keyboard navigation.
+- Clear measurement units.
+- Tooltips explaining calculations.
+
+Do not reload the entire application when navigating between modules.
+
+==================================================
+18. DATA MANAGEMENT WITHOUT DATABASE
+==================================================
+
+This project must not have a database.
+
+Use:
+
+- External APIs for live data.
+- In-memory application state for temporary processing.
+- Browser localStorage for recent searches and display preferences.
+- Session state only when required.
+
+Important:
+
+- No permanent user accounts.
+- No user authentication.
+- No persistent backend user records.
+- No SQL database.
+- No database migrations.
+- No Firebase.
+- No Supabase.
+- No database-backed history.
+
+Historical environmental data must be retrieved from the external API, not from a locally fabricated dataset.
+
+==================================================
+19. ERROR HANDLING
+==================================================
+
+Handle the following situations:
+
+1. Invalid city name.
+2. Empty search.
+3. No geocoding results.
+4. API unavailable.
+5. API timeout.
+6. Rate limit exceeded.
+7. Invalid coordinates.
+8. Missing PM2.5.
+9. Missing PM10.
+10. Incomplete AQI inputs.
+11. Unsupported historical date range.
+12. Invalid manual calculator input.
+13. Missing WAQI token.
+14. Missing Gemini key.
+15. Invalid external API response.
+
+Display user-friendly messages.
+
+Never display fake AQI values when an API request fails.
+
+Never convert missing values to zero.
+
+Provide a retry action.
+
+==================================================
+20. TESTING AND QUALITY ASSURANCE
+==================================================
+
+Create unit tests for all mathematical functions.
+
+CIGARETTE CALCULATOR TESTS:
+
+Test 1:
+PM2.5 = 22
+Duration = 24 hours
+Expected = 1.00
+
+Test 2:
+PM2.5 = 44
+Duration = 24 hours
+Expected = 2.00
+
+Test 3:
+PM2.5 = 88
+Duration = 24 hours
+Expected = 4.00
+
+Test 4:
+PM2.5 = 88
+Duration = 8 hours
+Expected = 1.3333
+
+Test 5:
+PM2.5 = 0
+Duration = 24 hours
+Expected = 0
+
+Test 6:
+PM2.5 = -10
+Expected = validation error.
+
+Test 7:
+PM2.5 = 88
+Duration = 0
+Expected = validation error.
+
+AQI TESTS:
+
+- Test each CPCB breakpoint.
+- Test each AQI category boundary.
+- Test interpolation between breakpoints.
+- Test pollutant sub-index calculations.
+- Test maximum sub-index selection.
+- Test values beyond supported ranges.
+- Test missing pollutant values.
+- Test incomplete averaging periods.
+- Test invalid measurements.
+- Test CPCB and US EPA standards independently.
+
+API TESTS:
+
+- Successful geocoding.
+- Multiple geocoding results.
+- No search results.
+- Successful air-quality request.
+- Missing pollutant.
+- API timeout.
+- API error.
+- Invalid JSON.
+- Forecast retrieval.
+- Historical retrieval.
+
+FRONTEND TESTS:
+
+- Search locations.
+- Select search results.
+- Display AQI.
+- Calculate cigarette equivalence.
+- Change exposure duration.
+- Compare locations.
+- Switch themes.
+- Navigate pages.
+- Display charts.
+- Handle API errors.
+- Test responsive layouts.
+
+Never mark an unexecuted test as passed.
+
+Provide an automated testing report.
+
+==================================================
+21. PERFORMANCE AND SECURITY
+==================================================
+
+- Use backend API requests for external services.
+- Keep credentials in environment variables.
+- Add reasonable request timeouts.
+- Avoid unnecessary repeated API calls.
+- Implement short-lived caching only where appropriate.
+- Prevent arbitrary URL fetching.
+- Validate all user inputs.
+- Avoid exposing server stack traces.
+- Protect against common injection vulnerabilities.
+- Use safe DOM rendering.
+- Do not log API tokens.
+- Handle CORS appropriately.
+- Follow external API attribution and licensing requirements.
+
+==================================================
+22. README DOCUMENTATION
+==================================================
+
+Create a complete README.md.
+
+Include:
+
+1. Project overview.
+2. Main features.
+3. Screenshots section placeholders.
+4. Technology stack.
+5. API providers.
+6. Scientific calculation methodology.
+7. Cigarette-equivalence formula.
+8. AQI methodology.
+9. Project file structure.
+10. Installation instructions.
+11. Python environment setup.
+12. Requirements installation.
+13. Environment variable configuration.
+14. Running the Flask server.
+15. API endpoint documentation.
+16. Testing instructions.
+17. Known limitations.
+18. Data source attribution.
+19. Health disclaimer.
+20. Future enhancements.
+
+Provide exact installation commands.
+
+Example:
+
+python -m venv venv
+
+Windows:
+
+venv\Scripts\activate
+
+Install:
+
+pip install -r requirements.txt
+
+Run:
+
+python app.py
+
+==================================================
+23. FINAL DEVELOPMENT DELIVERABLES
+==================================================
+
+Build and deliver:
+
+1. Fully functional AirPulse web application.
+2. Complete Flask backend.
+3. Responsive frontend.
+4. Open-Meteo Geocoding integration.
+5. Open-Meteo Air Quality integration.
+6. Optional WAQI integration.
+7. AQI calculation engine.
+8. Cigarette-equivalence calculation engine.
+9. Location search functionality.
+10. Location comparison functionality.
+11. Historical trends.
+12. Forecast module.
+13. Interactive charts.
+14. Health advisory engine.
+15. Optional Gemini explanation feature.
+16. Input validation.
+17. Error handling.
+18. Unit tests.
+19. API tests.
+20. Complete README.
+21. Environment configuration template.
+22. Installation and execution instructions.
+
+==================================================
+24. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+The application is considered complete only when:
+
+- Users can search for real geographical locations.
+- The application retrieves actual API data.
+- The AQI standard is clearly identified.
+- AQI calculations use the correct standard-specific formulas.
+- Cigarette equivalence uses PM2.5, never AQI.
+- The exposure duration changes the calculation correctly.
+- Users can compare at least two locations.
+- Charts display actual retrieved data.
+- Historical data is not fabricated.
+- Forecast data is identified as forecast data.
+- API failures do not produce fake values.
+- Missing data is handled correctly.
+- The application works without a Gemini API key.
+- The application works without a WAQI token.
+- No database is included.
+- No authentication is included.
+- All major features work on mobile and desktop.
+- All mathematical tests pass.
+- The README contains complete setup instructions.
+
+FINAL INSTRUCTION:
+
+Do not generate only a static UI prototype.
+
+Implement the actual working application with functional backend routes, API integrations, mathematical calculation modules, frontend interactions, and automated tests.
+
+First establish the project architecture, then implement the backend, frontend, API integration, calculation engines, and testing.
+
+Do not leave buttons as placeholders.
+
+Do not use fake environmental data.
+
+Do not silently approximate missing values.
+
+Prioritize scientific correctness, reliable API integration, usability, responsive design, and maintainable code.
+
+The final result should look and function like a professional environmental intelligence product that can be deployed publicly.

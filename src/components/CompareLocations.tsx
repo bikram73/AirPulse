@@ -1,353 +1,393 @@
-import { Plus, X, BadgeCheck } from 'lucide-react';
-import { AqiStandard, CityAirData } from '../types/airpulse';
-import { AIRPULSE_IMAGES } from '../lib/assets';
-import { calculateCigarettes, getAqiCategory, getDisplayAqi } from '../lib/aqi';
+import { useEffect, useState } from 'react';
+import { Plus, X, RefreshCw, Sparkles, AlertTriangle } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from 'recharts';
+import {
+  AqiStandard,
+  CompareResponse,
+  GeoSearchResult,
+  LocationRef,
+} from '../types/airpulse';
+import { QUICK_LOCATIONS } from '../data/quickLocations';
+import { formatCigarettes, formatPollutantValue, formatTimestamp } from '../lib/aqi';
+import { geocodeSearch, postAiExplain, postCompareLocations } from '../lib/apiClient';
 
 interface CompareLocationsProps {
-  cities: CityAirData[];
-  compareIds: string[];
+  compareLocations: LocationRef[];
   standard: AqiStandard;
-  onAddCity: (cityId: string) => void;
-  onRemoveCity: (cityId: string) => void;
+  geminiAvailable: boolean;
+  onAddLocation: (loc: LocationRef) => void;
+  onRemoveLocation: (id: string) => void;
 }
 
 export function CompareLocations({
-  cities,
-  compareIds,
+  compareLocations,
   standard,
-  onAddCity,
-  onRemoveCity,
+  geminiAvailable,
+  onAddLocation,
+  onRemoveLocation,
 }: CompareLocationsProps) {
-  const selectedCities = compareIds
-    .map((id) => cities.find((c) => c.id === id))
-    .filter((c): c is CityAirData => Boolean(c));
+  const [data, setData] = useState<CompareResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const availableCities = cities.filter((c) => !compareIds.includes(c.id));
+  const [query, setQuery] = useState('');
+  const [geoResults, setGeoResults] = useState<GeoSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
 
-  const getMetricValue = (c: CityAirData, key: 'aqi' | 'pm25' | 'pm10' | 'no2' | 'cigs') => {
-    if (key === 'aqi') return getDisplayAqi(c, standard);
-    if (key === 'pm25') return c.pollutants.pm25;
-    if (key === 'pm10') return c.pollutants.pm10;
-    if (key === 'no2') return c.pollutants.no2;
-    return Number(calculateCigarettes(c.pollutants.pm25, 24).toFixed(1));
+  const [aiSummary, setAiSummary] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  const loadComparison = async () => {
+    if (compareLocations.length < 2) return;
+    setLoading(true);
+    setError(null);
+    setAiSummary(null);
+    try {
+      const res = await postCompareLocations(compareLocations);
+      setData(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to compare locations.');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const maxAqi = Math.max(50, ...selectedCities.map((c) => getDisplayAqi(c, standard)));
-  const maxPm25 = Math.max(10, ...selectedCities.map((c) => c.pollutants.pm25));
-  const maxPm10 = Math.max(20, ...selectedCities.map((c) => c.pollutants.pm10));
-  const maxCigs = Math.max(1, ...selectedCities.map((c) => calculateCigarettes(c.pollutants.pm25, 24)));
+  useEffect(() => {
+    loadComparison();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compareLocations]);
 
-  const sortedByAqi = [...selectedCities].sort(
-    (a, b) => getDisplayAqi(b, standard) - getDisplayAqi(a, standard),
-  );
-
-  const minMaxFor = (key: 'aqi' | 'pm25' | 'pm10' | 'no2' | 'cigs') => {
-    const vals = selectedCities.map((c) => getMetricValue(c, key));
-    return {
-      min: Math.min(...vals),
-      max: Math.max(...vals),
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setGeoResults([]);
+      setSearching(false);
+      return;
+    }
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await geocodeSearch(trimmed);
+        if (!cancelled) setGeoResults(res);
+      } catch {
+        if (!cancelled) setGeoResults([]);
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
     };
+  }, [query]);
+
+  const handleSummarize = async () => {
+    if (!data) return;
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const summary = await postAiExplain({
+        mode: 'comparison',
+        data: {
+          standard,
+          locations: data.locations.map((l) => ({
+            name: l.name,
+            country: l.country,
+            status: l.status,
+            us_aqi: l.current?.us_aqi ?? null,
+            european_aqi: l.current?.european_aqi ?? null,
+            pm25: l.current?.pm25 ?? null,
+            pm10: l.current?.pm10 ?? null,
+            daily_cigarettes: l.current?.daily_cigarettes ?? null,
+          })),
+        },
+      });
+      setAiSummary(summary.explanation);
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Unable to generate comparison summary.');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
-  const bounds = {
-    aqi: minMaxFor('aqi'),
-    pm25: minMaxFor('pm25'),
-    pm10: minMaxFor('pm10'),
-    no2: minMaxFor('no2'),
-    cigs: minMaxFor('cigs'),
-  };
+  const okRows = (data?.locations ?? []).filter((l) => l.status === 'ok' && l.current);
+  const chartData = okRows.map((l) => ({
+    name: l.name,
+    'US AQI': l.current?.us_aqi ?? null,
+    'European AQI': l.current?.european_aqi ?? null,
+    'PM2.5 (µg/m³)': l.current?.pm25 ?? null,
+    'Cigarettes/day': l.current?.daily_cigarettes ?? null,
+  }));
+
+  const pm25Vals = okRows
+    .map((l) => ({ name: l.name, val: l.current?.pm25 }))
+    .filter((x): x is { name: string; val: number } => x.val !== null && x.val !== undefined);
+  const lowestPm = pm25Vals.length ? pm25Vals.reduce((a, b) => (a.val < b.val ? a : b)) : null;
+  const highestPm = pm25Vals.length ? pm25Vals.reduce((a, b) => (a.val > b.val ? a : b)) : null;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-text-primary">Compare Air Quality</h1>
+          <h1 className="font-headline text-3xl font-bold text-text-primary">Compare Locations</h1>
           <p className="text-sm text-text-secondary mt-1">
-            Compare pollution levels between multiple locations (2–5 cities).
+            Side-by-side live Open-Meteo comparison (2–5 locations) on unified units and standards.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {selectedCities.length < 5 && availableCities.length > 0 && (
-            <div className="relative inline-flex items-center">
-              <Plus className="w-4 h-4 text-primary absolute left-3 pointer-events-none" />
-              <select
-                aria-label="Add city to comparison"
-                defaultValue=""
-                onChange={(e) => {
-                  if (e.target.value) {
-                    onAddCity(e.target.value);
-                    e.target.value = '';
-                  }
-                }}
-                className="pl-9 pr-8 py-2 rounded-lg bg-surface-card border border-border-subtle text-xs font-semibold text-text-primary focus:border-primary focus:outline-none cursor-pointer"
-              >
-                <option value="" disabled>
-                  Add City ({selectedCities.length}/5)
-                </option>
-                {availableCities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}, {c.country}
-                  </option>
-                ))}
-              </select>
-            </div>
+        <div className="flex items-center gap-2">
+          {geminiAvailable && okRows.length >= 2 && (
+            <button
+              type="button"
+              onClick={handleSummarize}
+              disabled={aiLoading}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-secondary/15 text-secondary border border-secondary/30 hover:bg-secondary/25 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{aiLoading ? 'Summarizing...' : 'AI Summary'}</span>
+            </button>
           )}
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-secondary">
-            <BadgeCheck className="w-4 h-4" />
-            Normalized to {standard}
-          </span>
+          <button
+            type="button"
+            onClick={loadComparison}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-elevated border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary cursor-pointer disabled:opacity-60"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 text-primary ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh All</span>
+          </button>
         </div>
       </div>
 
-      {/* City Summary Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {selectedCities.map((c) => {
-          const val = getDisplayAqi(c, standard);
-          const cat = getAqiCategory(val, standard);
-          const cigs = calculateCigarettes(c.pollutants.pm25, 24);
-          return (
-            <article
-              key={c.id}
-              className={`bg-surface-card border ${cat.borderClass} rounded-xl p-4 flex flex-col gap-3`}
+      {/* Location Selector Bar */}
+      <section className="bg-surface-card border border-border-subtle rounded-2xl p-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {compareLocations.map((loc) => (
+            <span
+              key={loc.id}
+              className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-lg bg-primary/15 border border-primary/40 text-xs font-semibold text-primary"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="font-headline text-lg font-semibold text-text-primary truncate">
-                    {c.name}
-                  </h2>
-                  <span className="text-xs text-text-muted">{c.country}</span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${cat.badgeClass}`}
-                  >
-                    {val}
-                  </span>
-                  {selectedCities.length > 2 && (
-                    <button
-                      type="button"
-                      onClick={() => onRemoveCity(c.id)}
-                      aria-label={`Remove ${c.name}`}
-                      className="w-6 h-6 inline-flex items-center justify-center rounded-md text-text-muted hover:text-aqi-severe hover:bg-surface-elevated transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+              <span>{loc.name}, {loc.country}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${loc.name}`}
+                onClick={() => onRemoveLocation(loc.id)}
+                className="p-0.5 rounded hover:bg-surface-elevated cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          ))}
+        </div>
+
+        {compareLocations.length < 5 && (
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="relative flex-1">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Add another city to compare (e.g. Tokyo, Paris)..."
+                className="w-full px-3.5 py-2 rounded-lg bg-surface-secondary border border-border-subtle text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
+              />
+              {query.trim().length >= 2 && (
+                <div className="absolute left-0 right-0 top-11 bg-surface-elevated border border-border-subtle rounded-lg p-1.5 z-30 shadow-xl max-h-56 overflow-y-auto">
+                  {searching && <div className="px-3 py-1.5 text-xs text-text-muted">Searching...</div>}
+                  {!searching && geoResults.length === 0 && (
+                    <div className="px-3 py-1.5 text-xs text-text-muted">No matching locations.</div>
                   )}
+                  {geoResults.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => {
+                        setQuery('');
+                        onAddLocation({
+                          id: g.id,
+                          name: g.name,
+                          admin1: g.admin1 ?? null,
+                          country: g.country,
+                          latitude: g.latitude,
+                          longitude: g.longitude,
+                          timezone: g.timezone ?? null,
+                        });
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-md hover:bg-surface-card text-xs text-text-primary flex items-center justify-between cursor-pointer"
+                    >
+                      <span>{g.name}{g.admin1 ? `, ${g.admin1}` : ''}, {g.country}</span>
+                      <Plus className="w-3.5 h-3.5 text-primary" />
+                    </button>
+                  ))}
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span className="text-text-muted block">PM2.5</span>
-                  <strong className="font-headline text-sm text-text-primary tabular-nums">
-                    {c.pollutants.pm25.toFixed(1)} µg/m³
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-text-muted block">PM10</span>
-                  <strong className="font-headline text-sm text-text-primary tabular-nums">
-                    {c.pollutants.pm10.toFixed(1)} µg/m³
-                  </strong>
-                </div>
-              </div>
-              <div className="pt-2.5 border-t border-border-subtle flex justify-between text-xs">
-                <span className="text-text-secondary">Cigarettes/day</span>
-                <strong className={`font-headline text-sm tabular-nums ${cat.textClass}`}>
-                  {cigs.toFixed(1)}
-                </strong>
-              </div>
-            </article>
-          );
-        })}
-      </section>
+              )}
+            </div>
 
-      {/* 4 Comparison Bar Charts */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-          <h3 className="font-headline text-lg font-semibold text-text-primary">
-            1. {standard} Comparison
-          </h3>
-          <div className="flex flex-col gap-3 text-xs">
-            {sortedByAqi.map((c) => {
-              const val = getDisplayAqi(c, standard);
-              const cat = getAqiCategory(val, standard);
-              const pct = Math.max(4, Math.round((val / maxAqi) * 100));
-              return (
-                <div key={c.id} className="flex items-center gap-3">
-                  <span className="w-24 text-text-secondary truncate">{c.name}</span>
-                  <div className="flex-1 h-3 bg-surface-secondary rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${cat.bgClass}`}
-                      style={{ width: `${pct}%`, transition: 'width 400ms ease' }}
-                    />
-                  </div>
-                  <span className="w-10 text-right font-headline font-semibold text-text-primary tabular-nums">
-                    {val}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </article>
-
-        <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-          <h3 className="font-headline text-lg font-semibold text-text-primary">
-            2. PM2.5 Comparison (µg/m³)
-          </h3>
-          <div className="flex flex-col gap-3 text-xs">
-            {sortedByAqi.map((c) => {
-              const val = c.pollutants.pm25;
-              const cat = getAqiCategory(getDisplayAqi(c, standard), standard);
-              const pct = Math.max(4, Math.round((val / maxPm25) * 100));
-              return (
-                <div key={c.id} className="flex items-center gap-3">
-                  <span className="w-24 text-text-secondary truncate">{c.name}</span>
-                  <div className="flex-1 h-3 bg-surface-secondary rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${cat.bgClass}`}
-                      style={{ width: `${pct}%`, transition: 'width 400ms ease' }}
-                    />
-                  </div>
-                  <span className="w-12 text-right font-headline font-semibold text-text-primary tabular-nums">
-                    {val.toFixed(1)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </article>
-
-        <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-          <h3 className="font-headline text-lg font-semibold text-text-primary">
-            3. PM10 Comparison (µg/m³)
-          </h3>
-          <div className="flex flex-col gap-3 text-xs">
-            {sortedByAqi.map((c) => {
-              const val = c.pollutants.pm10;
-              const cat = getAqiCategory(getDisplayAqi(c, standard), standard);
-              const pct = Math.max(4, Math.round((val / maxPm10) * 100));
-              return (
-                <div key={c.id} className="flex items-center gap-3">
-                  <span className="w-24 text-text-secondary truncate">{c.name}</span>
-                  <div className="flex-1 h-3 bg-surface-secondary rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${cat.bgClass}`}
-                      style={{ width: `${pct}%`, transition: 'width 400ms ease' }}
-                    />
-                  </div>
-                  <span className="w-12 text-right font-headline font-semibold text-text-primary tabular-nums">
-                    {val.toFixed(1)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </article>
-
-        <article className="relative overflow-hidden bg-surface-card border border-primary/40 rounded-2xl p-6 flex flex-col gap-4">
-          <img
-            src={AIRPULSE_IMAGES.cigaretteBg}
-            alt=""
-            aria-hidden="true"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover opacity-15"
-          />
-          <div className="relative z-10 flex flex-col gap-4">
-            <h3 className="font-headline text-lg font-semibold text-text-primary">
-              4. Cigarette-Equivalence Comparison (/day)
-            </h3>
-            <div className="flex flex-col gap-3 text-xs">
-              {sortedByAqi.map((c) => {
-                const cigs = calculateCigarettes(c.pollutants.pm25, 24);
-                const cat = getAqiCategory(getDisplayAqi(c, standard), standard);
-                const pct = Math.max(4, Math.round((cigs / maxCigs) * 100));
-                return (
-                  <div key={c.id} className="flex items-center gap-3">
-                    <span className="w-24 text-text-secondary truncate">{c.name}</span>
-                    <div className="flex-1 h-3 bg-surface-secondary rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${cat.bgClass}`}
-                        style={{ width: `${pct}%`, transition: 'width 400ms ease' }}
-                      />
-                    </div>
-                    <span className="w-10 text-right font-headline font-semibold text-text-primary tabular-nums">
-                      {cigs.toFixed(1)}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_LOCATIONS.filter((q) => !compareLocations.some((c) => c.id === q.id))
+                .slice(0, 3)
+                .map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => onAddLocation(q)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-secondary border border-border-subtle hover:border-primary text-xs text-text-secondary cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" /> {q.name}
+                  </button>
+                ))}
             </div>
           </div>
-        </article>
+        )}
       </section>
 
-      {/* Detailed Pollutant Matrix */}
-      <section className="bg-surface-card border border-border-subtle rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-headline text-xl font-semibold text-text-primary">
-            Detailed Pollutant Matrix
-          </h2>
-          <span className="text-xs text-text-muted">Green = Lowest · Red/Orange = Highest</span>
+      {(aiSummary || aiError) && (
+        <article className="bg-surface-card border border-secondary/40 rounded-xl p-4 flex flex-col gap-1">
+          <span className="text-xs font-semibold text-secondary">Plain-Language Comparison Summary</span>
+          {aiError ? (
+            <p className="text-xs text-warning">{aiError}</p>
+          ) : (
+            <p className="text-sm text-text-primary leading-relaxed">{aiSummary}</p>
+          )}
+        </article>
+      )}
+
+      {error && (
+        <div className="bg-surface-card border border-warning/60 rounded-xl p-5 flex items-center gap-3 text-sm text-warning">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <span>{error}</span>
         </div>
+      )}
+
+      {/* High / Low Callouts */}
+      {lowestPm && highestPm && okRows.length >= 2 && (
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-surface-card border border-aqi-good/40 rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <span className="text-xs text-aqi-good font-semibold block">Lowest PM2.5</span>
+              <span className="font-headline text-xl font-bold text-text-primary">{lowestPm.name}</span>
+            </div>
+            <span className="font-headline text-2xl font-bold text-aqi-good tabular-nums">
+              {lowestPm.val.toFixed(1)} µg/m³
+            </span>
+          </div>
+          <div className="bg-surface-card border border-aqi-poor/40 rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <span className="text-xs text-aqi-poor font-semibold block">Highest PM2.5</span>
+              <span className="font-headline text-xl font-bold text-text-primary">{highestPm.name}</span>
+            </div>
+            <span className="font-headline text-2xl font-bold text-aqi-poor tabular-nums">
+              {highestPm.val.toFixed(1)} µg/m³
+            </span>
+          </div>
+        </section>
+      )}
+
+      {/* Comparison Table */}
+      <section className="bg-surface-card border border-border-subtle rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-surface-secondary text-text-secondary border-b border-border-subtle">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-surface-secondary border-b border-border-subtle text-xs text-text-secondary">
               <tr>
-                <th className="px-6 py-3 font-semibold text-xs">City</th>
-                <th className="px-4 py-3 font-semibold text-xs text-right">{standard}</th>
-                <th className="px-4 py-3 font-semibold text-xs text-right">PM2.5 (µg/m³)</th>
-                <th className="px-4 py-3 font-semibold text-xs text-right">PM10 (µg/m³)</th>
-                <th className="px-4 py-3 font-semibold text-xs text-right">NO2 (µg/m³)</th>
-                <th className="px-6 py-3 font-semibold text-xs text-right">Cigarettes/day</th>
+                <th className="py-3.5 px-4 font-semibold">Location</th>
+                <th className="py-3.5 px-4 font-semibold">US AQI</th>
+                <th className="py-3.5 px-4 font-semibold">European AQI</th>
+                <th className="py-3.5 px-4 font-semibold">PM2.5 (µg/m³)</th>
+                <th className="py-3.5 px-4 font-semibold">PM10 (µg/m³)</th>
+                <th className="py-3.5 px-4 font-semibold">Est. Cigs/day</th>
+                <th className="py-3.5 px-4 font-semibold">Updated</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle tabular-nums">
-              {selectedCities.map((c) => {
-                const aqi = getMetricValue(c, 'aqi');
-                const pm25 = getMetricValue(c, 'pm25');
-                const pm10 = getMetricValue(c, 'pm10');
-                const no2 = getMetricValue(c, 'no2');
-                const cigs = getMetricValue(c, 'cigs');
-
-                const colorCell = (val: number, b: { min: number; max: number }) => {
-                  if (b.min === b.max) return 'text-text-primary';
-                  if (val === b.min) return 'text-aqi-good font-semibold';
-                  if (val === b.max) return 'text-aqi-very-poor font-semibold';
-                  return 'text-text-primary';
-                };
-
-                return (
-                  <tr key={c.id} className="hover:bg-surface-elevated/40 transition-colors">
-                    <td className="px-6 py-3.5 font-medium text-text-primary whitespace-nowrap">
-                      {c.name}, {c.country}
+            <tbody className="divide-y divide-border-subtle">
+              {loading && !data ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-text-muted text-xs">
+                    Fetching live comparison telemetry...
+                  </td>
+                </tr>
+              ) : (
+                (data?.locations ?? []).map((loc) => (
+                  <tr key={loc.id} className="hover:bg-surface-secondary/50 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="font-semibold text-text-primary">{loc.name}</div>
+                      <div className="text-[11px] text-text-muted">
+                        {loc.country} · Open-Meteo CAMS
+                      </div>
                     </td>
-                    <td className={`px-4 py-3.5 font-headline text-right whitespace-nowrap ${colorCell(aqi, bounds.aqi)}`}>
-                      {aqi}
-                      {bounds.aqi.min !== bounds.aqi.max && aqi === bounds.aqi.max && (
-                        <span className="text-[11px] ml-1.5 font-body font-normal">(Highest)</span>
-                      )}
-                      {bounds.aqi.min !== bounds.aqi.max && aqi === bounds.aqi.min && (
-                        <span className="text-[11px] ml-1.5 font-body font-normal">(Lowest)</span>
-                      )}
-                    </td>
-                    <td className={`px-4 py-3.5 font-headline text-right ${colorCell(pm25, bounds.pm25)}`}>
-                      {pm25.toFixed(1)}
-                    </td>
-                    <td className={`px-4 py-3.5 font-headline text-right ${colorCell(pm10, bounds.pm10)}`}>
-                      {pm10.toFixed(1)}
-                    </td>
-                    <td className={`px-4 py-3.5 font-headline text-right ${colorCell(no2, bounds.no2)}`}>
-                      {no2.toFixed(1)}
-                    </td>
-                    <td className={`px-6 py-3.5 font-headline text-right ${colorCell(cigs, bounds.cigs)}`}>
-                      {cigs.toFixed(1)}
-                    </td>
+                    {loc.status === 'error' ? (
+                      <td colSpan={6} className="py-3.5 px-4 text-xs text-warning">
+                        {loc.error || 'Unavailable'}
+                      </td>
+                    ) : (
+                      <>
+                        <td className="py-3.5 px-4 font-headline font-semibold tabular-nums">
+                          {loc.current?.us_aqi ?? 'Unavailable'}
+                        </td>
+                        <td className="py-3.5 px-4 font-headline font-semibold tabular-nums">
+                          {loc.current?.european_aqi ?? 'Unavailable'}
+                        </td>
+                        <td className="py-3.5 px-4 tabular-nums">
+                          {formatPollutantValue(loc.current?.pm25, 1)}
+                        </td>
+                        <td className="py-3.5 px-4 tabular-nums">
+                          {formatPollutantValue(loc.current?.pm10, 1)}
+                        </td>
+                        <td className="py-3.5 px-4 font-headline font-bold text-primary tabular-nums">
+                          {formatCigarettes(loc.current?.daily_cigarettes, 2)}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-text-muted tabular-nums">
+                          {formatTimestamp(loc.updated_at)}
+                        </td>
+                      </>
+                    )}
                   </tr>
-                );
-              })}
+                ))
+              )}
             </tbody>
           </table>
         </div>
       </section>
+
+      {/* Bar Chart */}
+      {chartData.length > 0 && (
+        <section className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
+          <h2 className="font-headline text-lg font-semibold text-text-primary">
+            Visual Comparison Chart
+          </h2>
+          <div className="w-full h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="4 4" stroke="var(--ap-border-subtle)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fill: 'var(--ap-text-muted)', fontSize: 12 }} axisLine={{ stroke: 'var(--ap-border-subtle)' }} tickLine={false} />
+                <YAxis tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--ap-surface-elevated)',
+                    border: '1px solid var(--ap-border-subtle)',
+                    borderRadius: '10px',
+                    color: 'var(--ap-text-primary)',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Bar dataKey="US AQI" fill="#FF944D" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="European AQI" fill="#A78BFA" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="PM2.5 (µg/m³)" fill="#20D6A1" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -16,19 +16,28 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
-import { AppRoute, AqiStandard, CityAirData } from '../types/airpulse';
+import { AirQualityPayload, AppRoute, AqiStandard, LocationRef } from '../types/airpulse';
 import { AIRPULSE_IMAGES } from '../lib/assets';
-import { calculateCigarettes, getAqiCategory, getDisplayAqi } from '../lib/aqi';
+import {
+  formatCigarettes,
+  formatPollutantValue,
+  getAqiCategory,
+  getDisplayAqiFromPayload,
+} from '../lib/aqi';
+import { QUICK_LOCATIONS } from '../data/quickLocations';
 import { AirPulseLogo } from './AirPulseLogo';
 
 interface LandingPageProps {
   onNavigate: (route: AppRoute) => void;
-  cities: CityAirData[];
-  featuredCity: CityAirData;
+  featuredLocation: LocationRef;
+  airQuality: AirQualityPayload | null;
+  isLoading: boolean;
+  error: string | null;
   standard: AqiStandard;
   isDark: boolean;
   onToggleTheme: () => void;
   onQuickSearchCity: (query: string) => void;
+  onSelectLocation: (loc: LocationRef) => void;
 }
 
 const MODULES: Array<{
@@ -41,56 +50,56 @@ const MODULES: Array<{
   {
     route: 'overview',
     title: 'Overview Dashboard',
-    desc: 'Live AQI gauge, 6 pollutants, trend chart, and health guidance.',
+    desc: 'Live US & European AQI, 6 pollutants, trend chart, and guidance.',
     icon: LayoutDashboard,
     accent: 'primary',
   },
   {
     route: 'explore',
     title: 'Explore Locations',
-    desc: 'Global city autocomplete and interactive dark AQI station map.',
+    desc: 'Global Open-Meteo search and interactive station map.',
     icon: Globe,
     accent: 'secondary',
   },
   {
     route: 'aqi-calculator',
     title: 'AQI Calculator',
-    desc: 'Compute India CPCB or US EPA AQI with sub-index breakdowns.',
+    desc: 'Deterministic India CPCB (8 pollutants) & US EPA calculator.',
     icon: Calculator,
     accent: 'primary',
   },
   {
     route: 'cigarette-calculator',
     title: 'Cigarette Calculator',
-    desc: 'PM2.5-to-cigarette equivalence by duration and city.',
+    desc: 'Duration and cumulative hourly PM2.5 equivalence.',
     icon: FlaskConical,
     accent: 'secondary',
   },
   {
     route: 'compare',
     title: 'Compare Locations',
-    desc: 'Side-by-side charts and high/low tables for 2–5 cities.',
+    desc: 'Side-by-side live charts and tables for 2–5 cities.',
     icon: ArrowLeftRight,
     accent: 'primary',
   },
   {
     route: 'trends',
     title: 'Air Quality Trends',
-    desc: 'Hourly PM2.5, PM10, AQI, and exposure curves with tooltips.',
+    desc: 'Up to 30 days of historical CAMS model curves.',
     icon: TrendingUp,
     accent: 'secondary',
   },
   {
     route: 'forecast',
-    title: '6-Day Forecast',
-    desc: 'Upcoming AQI outlook and projected 24-hour equivalence.',
+    title: 'Multi-Day Forecast',
+    desc: '3, 5, or 7-day AQI outlook and projected exposure.',
     icon: CalendarDays,
     accent: 'primary',
   },
   {
     route: 'methodology',
     title: 'Methodology',
-    desc: 'Open-Meteo CAMS docs, standards comparison, and disclaimers.',
+    desc: 'Official CPCB/EPA formulas, Open-Meteo CAMS docs, and disclaimers.',
     icon: BookOpen,
     accent: 'secondary',
   },
@@ -98,16 +107,21 @@ const MODULES: Array<{
 
 export function LandingPage({
   onNavigate,
-  featuredCity,
+  featuredLocation,
+  airQuality,
+  isLoading,
+  error,
   standard,
   isDark,
   onToggleTheme,
   onQuickSearchCity,
+  onSelectLocation,
 }: LandingPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
-  const featAqi = getDisplayAqi(featuredCity, standard);
+  const featAqi = getDisplayAqiFromPayload(airQuality, standard);
   const featCat = getAqiCategory(featAqi, standard);
-  const featCigs = calculateCigarettes(featuredCity.pollutants.pm25, 24);
+  const pm25 = airQuality?.current.pm25 ?? null;
+  const featCigs = airQuality?.current.daily_cigarettes ?? null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,10 +134,9 @@ export function LandingPage({
 
   return (
     <div className="min-h-screen flex flex-col bg-surface-base text-text-primary">
-      {/* Top Site Navigation — 3 clean zones */}
+      {/* Top Site Navigation */}
       <header className="sticky top-0 z-40 bg-surface-base/90 backdrop-blur-md border-b border-border-subtle">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand */}
           <button
             type="button"
             onClick={() => onNavigate('landing')}
@@ -135,46 +148,24 @@ export function LandingPage({
             </span>
           </button>
 
-          {/* Zone 2: Nav Links */}
           <nav aria-label="Primary site navigation" className="hidden md:flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => onNavigate('overview')}
-              className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
+            <button type="button" onClick={() => onNavigate('overview')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer">
               Overview
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('explore')}
-              className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
+            <button type="button" onClick={() => onNavigate('explore')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer">
               Explore
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('cigarette-calculator')}
-              className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
+            <button type="button" onClick={() => onNavigate('cigarette-calculator')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer">
               Cigarette Calculator
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('compare')}
-              className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
+            <button type="button" onClick={() => onNavigate('compare')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer">
               Compare
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('methodology')}
-              className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
+            <button type="button" onClick={() => onNavigate('methodology')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer">
               Methodology
             </button>
           </nav>
 
-          {/* Zone 3: Primary Action */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
@@ -212,7 +203,7 @@ export function LandingPage({
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 flex flex-col gap-6">
               <p className="text-xs font-medium text-text-secondary tracking-wide">
-                Open-Meteo CAMS Atmospheric Telemetry · US EPA & India CPCB Standards
+                Open-Meteo CAMS Atmospheric Data · Official India CPCB &amp; US EPA Formulas
               </p>
 
               <h1
@@ -223,12 +214,11 @@ export function LandingPage({
               </h1>
 
               <p className="text-base sm:text-lg text-text-secondary max-w-xl leading-relaxed">
-                Monitor real-time PM2.5, PM10, and trace gases across any city worldwide, compare
-                US EPA and India CPCB standards, and translate particulate exposure into clear
-                cigarette-equivalent metrics.
+                Track live PM2.5, PM10, and trace gases across any city worldwide, compare
+                US EPA, European, and India CPCB calculations, and translate particulate exposure
+                into educational cigarette-equivalent metrics.
               </p>
 
-              {/* Quick Search Bar */}
               <form
                 onSubmit={handleSubmit}
                 className="max-w-xl bg-surface-card/90 backdrop-blur-md border border-border-subtle rounded-xl p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
@@ -239,7 +229,7 @@ export function LandingPage({
                     type="search"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search city, area or country (e.g. Bengaluru)..."
+                    placeholder="Search city, town, state or country..."
                     className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-secondary text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-sm"
                   />
                 </div>
@@ -252,12 +242,26 @@ export function LandingPage({
                 </button>
               </form>
 
+              <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+                <span className="text-text-muted mr-1">Quick load:</span>
+                {QUICK_LOCATIONS.slice(0, 4).map((loc) => (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => onSelectLocation(loc)}
+                    className="px-2.5 py-1 rounded-md bg-surface-card/80 border border-border-subtle hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                  >
+                    {loc.name}
+                  </button>
+                ))}
+              </div>
+
               <div className="flex flex-wrap items-center gap-6 pt-1 text-sm text-text-secondary">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-primary" /> 6 Core Pollutants
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-secondary" /> US & European AQI
+                  <CheckCircle2 className="w-4 h-4 text-secondary" /> No API Key Required
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-primary" /> Berkeley Earth PM2.5 / 22
@@ -265,7 +269,7 @@ export function LandingPage({
               </div>
             </div>
 
-            {/* Hero Right Preview Card */}
+            {/* Hero Right Preview Card (Strictly Live Data or Skeleton/Unavailable) */}
             <div className="lg:col-span-5">
               <article className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface-card p-6 flex flex-col gap-6 shadow-xl">
                 <img
@@ -281,40 +285,57 @@ export function LandingPage({
                   <div className="flex items-center gap-2 min-w-0">
                     <MapPin className="w-4 h-4 text-primary shrink-0" />
                     <span className="font-headline text-lg font-semibold text-text-primary truncate">
-                      {featuredCity.name}, {featuredCity.country}
+                      {featuredLocation.name}, {featuredLocation.country}
                     </span>
                   </div>
-                  <span
-                    className={`text-xs font-semibold whitespace-nowrap shrink-0 ${featCat.textClass}`}
-                  >
-                    {featCat.label} · {standard === 'India CPCB' ? 'CPCB' : standard === 'European AQI' ? 'EAQI' : 'US AQI'} {featAqi}
+                  <span className={`text-xs font-semibold whitespace-nowrap shrink-0 ${featCat.textClass}`}>
+                    {isLoading
+                      ? 'Syncing...'
+                      : featAqi !== null
+                        ? `${featCat.label} · ${featAqi}`
+                        : 'Live data unavailable'}
                   </span>
                 </div>
 
-                <div className="relative z-10 grid grid-cols-2 gap-4">
-                  <div className="rounded-xl bg-surface-secondary/85 border border-border-subtle p-4">
-                    <span className="text-xs font-medium text-text-secondary block mb-1">
-                      PM2.5 Concentration
-                    </span>
-                    <p className="font-headline text-3xl sm:text-4xl font-bold text-text-primary tabular-nums">
-                      {featuredCity.pollutants.pm25.toFixed(0)}
-                      <span className="text-xs text-text-secondary font-body font-normal ml-1">
-                        µg/m³
-                      </span>
-                    </p>
+                {isLoading ? (
+                  <div className="relative z-10 grid grid-cols-2 gap-4 animate-pulse">
+                    <div className="h-24 rounded-xl bg-surface-secondary/85 border border-border-subtle" />
+                    <div className="h-24 rounded-xl bg-surface-secondary/85 border border-primary/20" />
                   </div>
-                  <div className="rounded-xl bg-surface-secondary/85 border border-primary/40 p-4">
-                    <span className="text-xs font-medium text-primary block mb-1">
-                      Cigarette Equivalent
-                    </span>
-                    <p className="font-headline text-3xl sm:text-4xl font-bold text-primary tabular-nums">
-                      {featCigs.toFixed(1)}
-                      <span className="text-xs text-text-secondary font-body font-normal ml-1">
-                        / day
-                      </span>
-                    </p>
+                ) : error ? (
+                  <div className="relative z-10 rounded-xl bg-surface-secondary/90 border border-border-subtle p-4 text-xs text-text-secondary">
+                    {error} Open the dashboard to retry fetching live Open-Meteo data.
                   </div>
-                </div>
+                ) : (
+                  <div className="relative z-10 grid grid-cols-2 gap-4">
+                    <div className="rounded-xl bg-surface-secondary/85 border border-border-subtle p-4">
+                      <span className="text-xs font-medium text-text-secondary block mb-1">
+                        PM2.5 Concentration
+                      </span>
+                      <p className="font-headline text-3xl sm:text-4xl font-bold text-text-primary tabular-nums">
+                        {pm25 !== null ? formatPollutantValue(pm25, 1) : 'Unavailable'}
+                        {pm25 !== null && (
+                          <span className="text-xs text-text-secondary font-body font-normal ml-1">
+                            µg/m³
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-surface-secondary/85 border border-primary/40 p-4">
+                      <span className="text-xs font-medium text-primary block mb-1">
+                        Cigarette Equivalent
+                      </span>
+                      <p className="font-headline text-3xl sm:text-4xl font-bold text-primary tabular-nums">
+                        {featCigs !== null ? formatCigarettes(featCigs, 2) : 'Unavailable'}
+                        {featCigs !== null && (
+                          <span className="text-xs text-text-secondary font-body font-normal ml-1">
+                            / day
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="relative z-10 flex items-center justify-between gap-4 pt-4 border-t border-border-subtle text-sm text-text-secondary">
                   <span>
@@ -365,37 +386,37 @@ export function LandingPage({
             </div>
 
             <div className="lg:col-span-6 flex flex-col gap-5">
-              <span className="text-xs font-semibold text-secondary">Signature Feature</span>
+              <span className="text-xs font-semibold text-secondary">Educational Reference</span>
               <h2
                 className="font-headline text-3xl font-bold text-text-primary leading-tight"
                 style={{ textWrap: 'balance' }}
               >
-                Translate Invisible Particulate Matter into Intuitive Daily Context
+                Translate Invisible Particulate Matter into Daily Context
               </h2>
               <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
-                Raw microgram-per-cubic-meter numbers can feel abstract. AirPulse applies the
-                Berkeley Earth approximation (<code className="font-mono text-text-primary text-xs">PM2.5 / 22</code>)
-                across custom exposure durations — 1 hour, 8-hour workday, or 24-hour ambient — to
-                help you understand relative particulate burden.
+                AirPulse applies the Berkeley Earth approximation (
+                <code className="font-mono text-text-primary text-xs">C = PM2.5 / 22</code>) across
+                constant durations or cumulative hourly observations — never from AQI — to provide
+                an approximate educational comparison.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
                   <span className="font-headline text-2xl font-bold text-aqi-good tabular-nums block">
-                    0.5
+                    1.0
                   </span>
-                  <span className="text-xs text-text-secondary mt-1 block">cigs/day at 11 µg/m³</span>
+                  <span className="text-xs text-text-secondary mt-1 block">eq/day at 22 µg/m³</span>
                 </div>
                 <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
                   <span className="font-headline text-2xl font-bold text-aqi-poor tabular-nums block">
                     4.0
                   </span>
-                  <span className="text-xs text-text-secondary mt-1 block">cigs/day at 88 µg/m³</span>
+                  <span className="text-xs text-text-secondary mt-1 block">eq/day at 88 µg/m³</span>
                 </div>
                 <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
                   <span className="font-headline text-2xl font-bold text-aqi-severe tabular-nums block">
-                    9.1
+                    1.33
                   </span>
-                  <span className="text-xs text-text-secondary mt-1 block">cigs/day at 200 µg/m³</span>
+                  <span className="text-xs text-text-secondary mt-1 block">eq for 8h at 88 µg/m³</span>
                 </div>
               </div>
             </div>
@@ -431,12 +452,8 @@ export function LandingPage({
                   onClick={() => onNavigate(mod.route)}
                   className="text-left bg-surface-card border border-border-subtle rounded-xl p-5 hover:border-primary transition-colors flex flex-col gap-3 cursor-pointer"
                 >
-                  <Icon
-                    className={`w-6 h-6 ${mod.accent === 'primary' ? 'text-primary' : 'text-secondary'}`}
-                  />
-                  <h3 className="font-headline text-base font-semibold text-text-primary">
-                    {mod.title}
-                  </h3>
+                  <Icon className={`w-6 h-6 ${mod.accent === 'primary' ? 'text-primary' : 'text-secondary'}`} />
+                  <h3 className="font-headline text-base font-semibold text-text-primary">{mod.title}</h3>
                   <p className="text-xs text-text-secondary leading-relaxed">{mod.desc}</p>
                 </button>
               );
@@ -445,19 +462,19 @@ export function LandingPage({
         </section>
       </main>
 
-      {/* Footer */}
+      {/* Attribution Footer */}
       <footer className="border-t border-border-subtle bg-surface-secondary py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary">
           <p>
-            AirPulse · Powered by{' '}
-            <a
-              href="https://open-meteo.com/en/docs/air-quality-api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline font-medium"
-            >
-              Open-Meteo Air Quality API
+            Air quality data provided by{' '}
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+              Open-Meteo
             </a>
+            , using{' '}
+            <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+              Copernicus Atmosphere Monitoring Service (CAMS)
+            </a>{' '}
+            data.
           </p>
           <p className="text-text-muted">
             Educational particulate exposure comparison, not a medical equivalence to smoking.

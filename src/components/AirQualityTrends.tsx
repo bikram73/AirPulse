@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { RefreshCw, AlertTriangle } from 'lucide-react';
 import {
   ResponsiveContainer,
+  LineChart,
+  Line,
   AreaChart,
   Area,
   XAxis,
@@ -8,47 +11,65 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { AqiStandard, CityAirData } from '../types/airpulse';
-import { AIRPULSE_IMAGES } from '../lib/assets';
+import { AqiStandard, HistoryResponse, LocationRef } from '../types/airpulse';
+import { QUICK_LOCATIONS, formatLocationLabel } from '../data/quickLocations';
+import { fetchHistory } from '../lib/apiClient';
 
 interface AirQualityTrendsProps {
-  cities: CityAirData[];
-  activeCity: CityAirData;
+  activeLocation: LocationRef;
   standard: AqiStandard;
-  onSelectCity: (city: CityAirData) => void;
+  onSelectLocation: (loc: LocationRef) => void;
 }
 
-type SeriesFilter = 'all' | 'pm25' | 'pm10' | 'aqi' | 'cigarettes';
-type RangeFilter = '7D' | '48H' | '24H';
+const RANGE_OPTIONS = [
+  { label: '24H', days: 1 },
+  { label: '48H', days: 2 },
+  { label: '7D', days: 7 },
+  { label: '30D', days: 30 },
+] as const;
 
 export function AirQualityTrends({
-  cities,
-  activeCity,
+  activeLocation,
   standard,
-  onSelectCity,
+  onSelectLocation,
 }: AirQualityTrendsProps) {
-  const [seriesFilter, setSeriesFilter] = useState<SeriesFilter>('all');
-  const [range, setRange] = useState<RangeFilter>('7D');
+  const [days, setDays] = useState<number>(2);
+  const [history, setHistory] = useState<HistoryResponse | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const data =
-    range === '24H' ? activeCity.hourly24h : range === '48H' ? activeCity.hourly48h : activeCity.hourly7d;
-  const aqiKey = standard === 'India CPCB' ? 'aqiCpcb' : 'aqiUs';
-  const aqiTitle = standard === 'India CPCB' ? 'India CPCB AQI Trend' : 'US AQI Trend';
-
-  const stats = (key: 'pm25' | 'pm10' | 'aqiUs' | 'aqiCpcb' | 'cigarettes') => {
-    const vals = data.map((p) => p[key]);
-    const min = Math.min(...vals);
-    const max = Math.max(...vals);
-    const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
-    return { min, max, avg };
+  const loadHistory = async (targetDays: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchHistory(activeLocation.latitude, activeLocation.longitude, targetDays);
+      setHistory(res);
+    } catch (err) {
+      setHistory(null);
+      setError(err instanceof Error ? err.message : 'Unable to retrieve historical air quality data.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const pm25Stats = stats('pm25');
-  const pm10Stats = stats('pm10');
-  const aqiStats = stats(aqiKey);
-  const cigStats = stats('cigarettes');
+  useEffect(() => {
+    loadHistory(days);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLocation, days]);
 
-  const show = (id: SeriesFilter) => seriesFilter === 'all' || seriesFilter === id;
+  const points = (history?.hourly ?? []).map((h) => ({
+    label: days <= 2 ? `${h.time.slice(5, 10)} ${h.time.slice(11, 16)}` : h.time.slice(5, 13) + 'h',
+    pm25: h.pm25,
+    pm10: h.pm10,
+    us_aqi: h.us_aqi,
+    european_aqi: h.european_aqi,
+    cigarettes_hourly: h.cigarettes_hourly,
+  }));
+
+  const validPm = points.filter((p) => p.pm25 !== null).map((p) => p.pm25 as number);
+  const missingPmCount = points.length - validPm.length;
+  const avgPm = validPm.length ? validPm.reduce((a, b) => a + b, 0) / validPm.length : null;
+  const peakPm = validPm.length ? Math.max(...validPm) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,90 +77,103 @@ export function AirQualityTrends({
         <div>
           <h1 className="font-headline text-3xl font-bold text-text-primary">Air Quality Trends</h1>
           <p className="text-sm text-text-secondary mt-1">
-            Analyze changes in particulate matter and pollution over time.
+            Historical Open-Meteo / Copernicus CAMS model archive for {formatLocationLabel(activeLocation)}.
           </p>
         </div>
-        <span className="text-xs text-text-secondary">
-          CAMS Model-Based Historical Series · {activeCity.fullName}
-        </span>
+
+        <div className="inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start lg:self-auto">
+          {RANGE_OPTIONS.map((opt) => (
+            <button
+              key={opt.days}
+              type="button"
+              onClick={() => setDays(opt.days)}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+                days === opt.days
+                  ? 'bg-primary text-on-primary'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Filters */}
-      <section className="bg-surface-card border border-border-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-text-muted">Location</span>
-          <select
-            value={activeCity.id}
-            onChange={(e) => {
-              const found = cities.find((c) => c.id === e.target.value);
-              if (found) onSelectCity(found);
-            }}
-            className="px-3 py-2 rounded-lg bg-surface-secondary text-text-primary border border-border-subtle text-sm focus:border-primary focus:outline-none cursor-pointer"
+      {/* Quick Location Switcher */}
+      <div className="flex flex-wrap gap-2">
+        {QUICK_LOCATIONS.slice(0, 6).map((loc) => (
+          <button
+            key={loc.id}
+            type="button"
+            onClick={() => onSelectLocation(loc)}
+            className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+              loc.id === activeLocation.id
+                ? 'bg-primary/15 border-primary/50 text-primary'
+                : 'bg-surface-card border-border-subtle text-text-secondary hover:border-primary'
+            }`}
           >
-            {cities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}, {c.country}
-              </option>
-            ))}
-          </select>
-        </label>
+            {loc.name}
+          </button>
+        ))}
+      </div>
 
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-text-muted">Primary Series</span>
-          <select
-            value={seriesFilter}
-            onChange={(e) => setSeriesFilter(e.target.value as SeriesFilter)}
-            className="px-3 py-2 rounded-lg bg-surface-secondary text-text-primary border border-border-subtle text-sm focus:border-primary focus:outline-none cursor-pointer"
+      {error ? (
+        <div className="bg-surface-card border border-warning/60 rounded-2xl p-8 flex flex-col items-center text-center gap-3">
+          <AlertTriangle className="w-8 h-8 text-warning" />
+          <p className="text-sm text-text-secondary max-w-md">{error}</p>
+          <button
+            type="button"
+            onClick={() => loadHistory(days)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold cursor-pointer"
           >
-            <option value="all">All Metrics (PM2.5, PM10, AQI, Cigarettes)</option>
-            <option value="pm25">PM2.5 Only</option>
-            <option value="pm10">PM10 Only</option>
-            <option value="aqi">AQI Only</option>
-            <option value="cigarettes">Cigarette-Equivalent Only</option>
-          </select>
-        </label>
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Summary Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
+              <span className="text-xs text-text-muted block">Mean PM2.5</span>
+              <span className="font-headline text-2xl font-bold text-text-primary tabular-nums">
+                {avgPm !== null ? `${avgPm.toFixed(1)} µg/m³` : loading ? '...' : 'Unavailable'}
+              </span>
+            </div>
+            <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
+              <span className="text-xs text-text-muted block">Peak PM2.5</span>
+              <span className="font-headline text-2xl font-bold text-aqi-poor tabular-nums">
+                {peakPm !== null ? `${peakPm.toFixed(1)} µg/m³` : loading ? '...' : 'Unavailable'}
+              </span>
+            </div>
+            <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
+              <span className="text-xs text-text-muted block">Valid Hours</span>
+              <span className="font-headline text-2xl font-bold text-primary tabular-nums">
+                {loading ? '...' : validPm.length}
+              </span>
+            </div>
+            <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
+              <span className="text-xs text-text-muted block">Missing Hours (gaps)</span>
+              <span className="font-headline text-2xl font-bold text-text-secondary tabular-nums">
+                {loading ? '...' : missingPmCount}
+              </span>
+            </div>
+          </div>
 
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-text-muted">Date Range</span>
-          <select
-            value={range}
-            onChange={(e) => setRange(e.target.value as RangeFilter)}
-            className="px-3 py-2 rounded-lg bg-surface-secondary text-text-primary border border-border-subtle text-sm focus:border-primary focus:outline-none cursor-pointer"
-          >
-            <option value="7D">Last 7 Days</option>
-            <option value="48H">Last 48 Hours</option>
-            <option value="24H">Last 24 Hours</option>
-          </select>
-        </label>
-      </section>
-
-      {/* 4 Smooth Recharts Area/Line Charts */}
-      <section className={`grid grid-cols-1 ${seriesFilter === 'all' ? 'lg:grid-cols-2' : ''} gap-6`}>
-        {show('pm25') && (
+          {/* Particulate + AQI Chart */}
           <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-headline text-lg font-semibold text-text-primary">
-                  1. PM2.5 Hourly Trend
-                </h2>
-                <p className="text-xs text-text-muted tabular-nums mt-0.5">
-                  Min {pm25Stats.min.toFixed(1)} · Avg {pm25Stats.avg.toFixed(1)} · Max{' '}
-                  {pm25Stats.max.toFixed(1)} µg/m³
-                </p>
-              </div>
-              <span className="text-xs font-mono text-primary">µg/m³</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-headline text-lg font-semibold text-text-primary">
+                PM2.5, PM10 &amp; {standard === 'European AQI' ? 'European AQI' : 'US AQI'} Progression
+              </h2>
+              <span className="text-xs text-text-muted">
+                Missing hours remain visible gaps (never filled with zero)
+              </span>
             </div>
-            <div className="w-full h-52">
+            <div className="w-full h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gradPm25" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#20D6A1" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#20D6A1" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
+                <LineChart data={points} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="4 4" stroke="var(--ap-border-subtle)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="label" minTickGap={36} tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={{ stroke: 'var(--ap-border-subtle)' }} tickLine={false} />
                   <YAxis tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
@@ -150,38 +184,25 @@ export function AirQualityTrends({
                       fontSize: '12px',
                     }}
                   />
-                  <Area type="monotone" dataKey="pm25" name="PM2.5 (µg/m³)" stroke="#20D6A1" strokeWidth={2.5} fill="url(#gradPm25)" />
-                </AreaChart>
+                  <Line type="monotone" dataKey="us_aqi" name="US AQI" stroke="#FF944D" strokeWidth={2} dot={false} connectNulls={false} />
+                  <Line type="monotone" dataKey="european_aqi" name="European AQI" stroke="#A78BFA" strokeWidth={2} dot={false} connectNulls={false} />
+                  <Line type="monotone" dataKey="pm10" name="PM10 (µg/m³)" stroke="#42B8FF" strokeWidth={2} dot={false} connectNulls={false} />
+                  <Line type="monotone" dataKey="pm25" name="PM2.5 (µg/m³)" stroke="#20D6A1" strokeWidth={2.5} dot={false} connectNulls={false} />
+                </LineChart>
               </ResponsiveContainer>
             </div>
           </article>
-        )}
 
-        {show('pm10') && (
+          {/* Hourly Cigarette-Equivalent Exposure */}
           <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-headline text-lg font-semibold text-text-primary">
-                  2. PM10 Hourly Trend
-                </h2>
-                <p className="text-xs text-text-muted tabular-nums mt-0.5">
-                  Min {pm10Stats.min.toFixed(1)} · Avg {pm10Stats.avg.toFixed(1)} · Max{' '}
-                  {pm10Stats.max.toFixed(1)} µg/m³
-                </p>
-              </div>
-              <span className="text-xs font-mono text-secondary">µg/m³</span>
-            </div>
-            <div className="w-full h-52">
+            <h2 className="font-headline text-lg font-semibold text-text-primary">
+              Hourly PM2.5 Cigarette-Equivalent Burden
+            </h2>
+            <div className="w-full h-56">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gradPm10" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#42B8FF" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#42B8FF" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
+                <AreaChart data={points} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="4 4" stroke="var(--ap-border-subtle)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="label" minTickGap={36} tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={{ stroke: 'var(--ap-border-subtle)' }} tickLine={false} />
                   <YAxis tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
@@ -192,104 +213,16 @@ export function AirQualityTrends({
                       fontSize: '12px',
                     }}
                   />
-                  <Area type="monotone" dataKey="pm10" name="PM10 (µg/m³)" stroke="#42B8FF" strokeWidth={2.5} fill="url(#gradPm10)" />
+                  <Area type="monotone" dataKey="cigarettes_hourly" name="Cig-eq / hour" stroke="#20D6A1" fill="#20D6A1" fillOpacity={0.18} strokeWidth={2} connectNulls={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
+            <p className="text-[11px] text-text-muted">
+              {history?.notice || 'Historical series reflects Open-Meteo / Copernicus CAMS model archive values.'}
+            </p>
           </article>
-        )}
-
-        {show('aqi') && (
-          <article className="bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-headline text-lg font-semibold text-text-primary">
-                  3. {aqiTitle}
-                </h2>
-                <p className="text-xs text-text-muted tabular-nums mt-0.5">
-                  Min {Math.round(aqiStats.min)} · Avg {Math.round(aqiStats.avg)} · Max{' '}
-                  {Math.round(aqiStats.max)}
-                </p>
-              </div>
-              <span className="text-xs font-mono text-aqi-poor">0–500</span>
-            </div>
-            <div className="w-full h-52">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gradAqi" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#FF944D" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#FF944D" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="4 4" stroke="var(--ap-border-subtle)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--ap-surface-elevated)',
-                      border: '1px solid var(--ap-border-subtle)',
-                      borderRadius: '10px',
-                      color: 'var(--ap-text-primary)',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Area type="monotone" dataKey={aqiKey} name={aqiTitle} stroke="#FF944D" strokeWidth={2.5} fill="url(#gradAqi)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </article>
-        )}
-
-        {show('cigarettes') && (
-          <article className="relative overflow-hidden bg-surface-card border border-primary/40 rounded-2xl p-6 flex flex-col gap-4">
-            <img
-              src={AIRPULSE_IMAGES.cigaretteBg}
-              alt=""
-              aria-hidden="true"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-15"
-            />
-            <div className="relative z-10 flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-headline text-lg font-semibold text-text-primary">
-                  4. Cigarette-Equivalent Trend
-                </h2>
-                <p className="text-xs text-text-muted tabular-nums mt-0.5">
-                  Min {cigStats.min.toFixed(2)} · Avg {cigStats.avg.toFixed(2)} · Max{' '}
-                  {cigStats.max.toFixed(2)} cigs/day
-                </p>
-              </div>
-              <span className="text-xs font-mono text-primary">cigs/day</span>
-            </div>
-            <div className="relative z-10 w-full h-52">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gradCig" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#20D6A1" stopOpacity={0.38} />
-                      <stop offset="95%" stopColor="#20D6A1" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="4 4" stroke="var(--ap-border-subtle)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'var(--ap-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--ap-surface-elevated)',
-                      border: '1px solid var(--ap-border-subtle)',
-                      borderRadius: '10px',
-                      color: 'var(--ap-text-primary)',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Area type="monotone" dataKey="cigarettes" name="Cigarettes/day" stroke="#20D6A1" strokeWidth={2.5} fill="url(#gradCig)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </article>
-        )}
-      </section>
+        </>
+      )}
     </div>
   );
 }
