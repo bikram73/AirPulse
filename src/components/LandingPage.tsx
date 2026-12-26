@@ -207,7 +207,7 @@ export function LandingPage({
                   AirPulse
                 </span>
                 <span
-                  className="block mt-2 font-headline text-sm sm:text-base lg:text-lg font-medium text-primary tracking-normal leading-snug"
+                  className="block mt-2 font-headline text-base sm:text-lg lg:text-xl font-bold text-primary tracking-normal leading-snug"
                   style={{ textWrap: 'balance' }}
                 >
                   AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
