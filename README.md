@@ -6,15 +6,30 @@
 
 Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **US EPA (2024)** calculations, interactive **PM2.5 cigarette-equivalence** modeling, historical trends, multi-day forecasts, and side-by-side city comparisons — powered by **Open-Meteo (Copernicus CAMS)** with **no API key required**.
 
+<br />
+
+<p align="center">
+  <a href="https://airpluse.netlify.app/">
+    <img src="https://img.shields.io/badge/🚀%20Live%20Demo-airpluse.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo" />
+  </a>
+  <a href="https://github.com/bikram73/AirPulse">
+    <img src="https://img.shields.io/badge/GitHub%20Repository-bikram73%2FAirPulse-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/⚖️%20MIT%20License-Open%20Source-16A34A?style=for-the-badge" alt="MIT License" />
+  </a>
+</p>
+
+<br />
+
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat-square&logo=express&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Netlify Ready](https://img.shields.io/badge/Netlify-Ready-00C7B7?style=flat-square&logo=netlify&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-24%2F24%20Passing-20D6A1?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passing-20D6A1?style=flat-square)
 ![Open-Meteo](https://img.shields.io/badge/Data-Open--Meteo%20CAMS-0EA5E9?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](./LICENSE)
 
 </div>
 
@@ -192,8 +207,8 @@ AirPulse/
 
 ### 1️⃣ Clone the Repository
 ```bash
-git clone https://github.com/your-username/AirPulse_AI.git
-cd AirPulse_AI
+git clone https://github.com/bikram73/AirPulse.git
+cd AirPulse
 ```
 
 ### 2️⃣ Install Dependencies
@@ -239,8 +254,10 @@ npm run lint  # Runs TypeScript type checking (tsc --noEmit)
 ```
 
 ### ☁️ Deploy to Netlify
+**Live Deployment:** [https://airpluse.netlify.app/](https://airpluse.netlify.app/)
+
 This repository includes `netlify.toml` and `netlify/functions/api.ts`:
-1. Push the project to GitHub and import it into **Netlify**.
+1. Push the project to GitHub ([bikram73/AirPulse](https://github.com/bikram73/AirPulse)) and import it into **Netlify**.
 2. Netlify automatically detects:
    - **Build command:** `npm run build`
    - **Publish directory:** `dist`
@@ -467,7 +484,9 @@ Additional verification checks:
 <a id="license-and-acknowledgements"></a>
 ## 📜 License and Acknowledgements
 
-- **License:** Distributed under the **[MIT License](./LICENSE)** (also available in-app at `#license`).
+- **GitHub Repository:** [https://github.com/bikram73/AirPulse](https://github.com/bikram73/AirPulse)
+- **Live Deployment:** [https://airpluse.netlify.app/](https://airpluse.netlify.app/)
+- **License:** Distributed under the **[MIT License](./LICENSE)** (also viewable in-app at [airpluse.netlify.app/#license](https://airpluse.netlify.app/#license)).
 - **Acknowledgements:**
   - **Open-Meteo** & **ECMWF / Copernicus Atmosphere Monitoring Service (CAMS)** for open atmospheric data access.
   - **Berkeley Earth** for publishing the educational PM2.5-to-cigarette equivalence reference.
