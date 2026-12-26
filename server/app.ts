@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response, Router } from 'express';
 import {
   calculateStandardAqi,
+  invertPm25FromAqi,
   PollutantInputMap,
   SupportedStandard,
 } from './services/aqiService';
@@ -9,8 +10,11 @@ import {
   isGeminiConfigured,
 } from './services/aiService';
 import {
+  BERKELEY_EARTH_REFERENCE_PM25,
   calculateCigaretteEquivalent,
   calculateCumulativeCigarettes,
+  CIGARETTE_DISCLAIMER,
+  roundTo,
 } from './services/cigaretteService';
 import {
   getAirQuality,
@@ -321,6 +325,109 @@ export function createApiRouter(): Router {
       return;
     }
     res.json({ mode: 'duration', ...result.data });
+  });
+
+  // --- Two-Way Manual AQI <-> Cigarette-Equivalent Converter (via PM2.5 breakpoint table) ---
+  router.post('/calculate/aqi-cigarette-converter', (req: Request, res: Response) => {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    const direction = String(body.direction ?? '').trim();
+    const standard = normalizeStandard(body.standard);
+    if (!standard) {
+      res.status(400).json({ error: 'Standard must be "cpcb" or "us_epa".' });
+      return;
+    }
+
+    const rawHours = body.exposure_hours !== undefined ? Number(body.exposure_hours) : 24;
+    if (!Number.isFinite(rawHours) || rawHours <= 0 || rawHours > 744) {
+      res.status(400).json({ error: 'Exposure duration (hours) must be between 0 and 744.' });
+      return;
+    }
+
+    const assumptionNote =
+      'Estimated via official PM2.5 breakpoint inversion (assumes PM2.5 is the dominant pollutant; actual multi-pollutant AQI may be driven by PM10, O3, NO2, SO2, or CO).';
+
+    if (direction === 'aqi_to_cigarettes') {
+      if (body.aqi === undefined || body.aqi === null || body.aqi === '') {
+        res.status(400).json({ error: 'Please enter an AQI value between 0 and 500.' });
+        return;
+      }
+      const aqiVal = Number(body.aqi);
+      const inverted = invertPm25FromAqi(aqiVal, standard);
+      if (!inverted.ok) {
+        res.status(400).json({ error: inverted.error });
+        return;
+      }
+
+      const cigRes = calculateCigaretteEquivalent(inverted.pm25, rawHours);
+      if (!cigRes.ok) {
+        res.status(400).json({ error: cigRes.error });
+        return;
+      }
+
+      res.json({
+        direction: 'aqi_to_cigarettes',
+        standard,
+        standard_label: inverted.standard_label,
+        input_aqi: roundTo(aqiVal, 1),
+        exposure_hours: rawHours,
+        estimated_pm25: inverted.pm25,
+        category: inverted.category,
+        category_key: inverted.category_key,
+        daily_cigarettes: cigRes.data.daily_equivalent,
+        exposure_cigarettes: cigRes.data.exposure_equivalent,
+        reference_pm25: BERKELEY_EARTH_REFERENCE_PM25,
+        assumption_note: assumptionNote,
+        disclaimer: CIGARETTE_DISCLAIMER,
+      });
+      return;
+    }
+
+    if (direction === 'cigarettes_to_aqi') {
+      if (body.cigarettes === undefined || body.cigarettes === null || body.cigarettes === '') {
+        res.status(400).json({ error: 'Please enter a valid number of cigarettes (0 or greater).' });
+        return;
+      }
+      const cigs = Number(body.cigarettes);
+      if (!Number.isFinite(cigs) || cigs < 0) {
+        res.status(400).json({ error: 'Number of cigarettes cannot be negative.' });
+        return;
+      }
+      if (cigs > 1000) {
+        res.status(400).json({ error: 'Please enter a realistic cigarette-equivalent value (≤ 1000).' });
+        return;
+      }
+
+      const estimatedPm25 = roundTo((cigs * BERKELEY_EARTH_REFERENCE_PM25 * 24) / rawHours, 2);
+      const dailyEquivalent = roundTo(estimatedPm25 / BERKELEY_EARTH_REFERENCE_PM25, 2);
+      const aqiRes = calculateStandardAqi(
+        { pm25: estimatedPm25 },
+        standard,
+        { enforceCompleteness: false },
+      );
+
+      res.json({
+        direction: 'cigarettes_to_aqi',
+        standard,
+        standard_label: aqiRes.standard_label,
+        input_cigarettes: roundTo(cigs, 4),
+        exposure_hours: rawHours,
+        estimated_pm25: estimatedPm25,
+        daily_equivalent_cigarettes: dailyEquivalent,
+        estimated_aqi: aqiRes.aqi,
+        category: aqiRes.category,
+        category_key: aqiRes.category_key,
+        exceeds_upper_breakpoint: aqiRes.exceeds_upper_breakpoint,
+        advisory: aqiRes.advisory,
+        reference_pm25: BERKELEY_EARTH_REFERENCE_PM25,
+        assumption_note: assumptionNote,
+        disclaimer: CIGARETTE_DISCLAIMER,
+      });
+      return;
+    }
+
+    res.status(400).json({
+      error: 'direction must be "aqi_to_cigarettes" or "cigarettes_to_aqi".',
+    });
   });
 
   // --- Multi-Location Comparison (2–5 locations in parallel) ---

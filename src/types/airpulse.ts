@@ -242,6 +242,40 @@ export interface CigaretteCumulativeResponse {
   warning?: string;
 }
 
+export interface AqiToCigarettesResponse {
+  direction: 'aqi_to_cigarettes';
+  standard: BackendStandard;
+  standard_label: string;
+  input_aqi: number;
+  exposure_hours: number;
+  estimated_pm25: number;
+  category: string | null;
+  category_key: string | null;
+  daily_cigarettes: number;
+  exposure_cigarettes: number;
+  reference_pm25: number;
+  assumption_note: string;
+  disclaimer: string;
+}
+
+export interface CigarettesToAqiResponse {
+  direction: 'cigarettes_to_aqi';
+  standard: BackendStandard;
+  standard_label: string;
+  input_cigarettes: number;
+  exposure_hours: number;
+  estimated_pm25: number;
+  daily_equivalent_cigarettes: number;
+  estimated_aqi: number | null;
+  category: string | null;
+  category_key: string | null;
+  exceeds_upper_breakpoint: boolean;
+  advisory: AqiAdvisory | null;
+  reference_pm25: number;
+  assumption_note: string;
+  disclaimer: string;
+}
+
 export interface CompareLocationEntry {
   id: string;
   name: string;

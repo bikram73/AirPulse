@@ -1,8 +1,10 @@
 import {
   AirQualityPayload,
+  AqiToCigarettesResponse,
   BackendStandard,
   CigaretteCumulativeResponse,
   CigaretteDurationResponse,
+  CigarettesToAqiResponse,
   CompareResponse,
   ForecastResponse,
   GeoSearchResult,
@@ -155,6 +157,28 @@ export async function postCalculateCigarettesCumulative(payload: {
   return requestJson<CigaretteCumulativeResponse>('/api/calculate/cigarette-equivalent', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+}
+
+export async function postAqiToCigarettes(payload: {
+  aqi: number;
+  standard: BackendStandard;
+  exposure_hours: number;
+}): Promise<AqiToCigarettesResponse> {
+  return requestJson<AqiToCigarettesResponse>('/api/calculate/aqi-cigarette-converter', {
+    method: 'POST',
+    body: JSON.stringify({ direction: 'aqi_to_cigarettes', ...payload }),
+  });
+}
+
+export async function postCigarettesToAqi(payload: {
+  cigarettes: number;
+  standard: BackendStandard;
+  exposure_hours: number;
+}): Promise<CigarettesToAqiResponse> {
+  return requestJson<CigarettesToAqiResponse>('/api/calculate/aqi-cigarette-converter', {
+    method: 'POST',
+    body: JSON.stringify({ direction: 'cigarettes_to_aqi', ...payload }),
   });
 }
 

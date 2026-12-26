@@ -316,3 +316,59 @@ export function calculateStandardAqi(
     advisory: getHealthAdvisory(cat?.key ?? null, standard),
   };
 }
+
+export function getStandardLabel(standard: SupportedStandard): string {
+  return standard === 'cpcb' ? cpcbTable.standard : usEpaTable.standard;
+}
+
+/**
+ * Inverse piecewise linear interpolation on the official PM2.5 breakpoint table.
+ * Estimates the equivalent PM2.5 concentration (µg/m³) assuming PM2.5 is the dominant pollutant.
+ */
+export function invertPm25FromAqi(
+  rawAqi: number,
+  standard: SupportedStandard,
+):
+  | {
+      ok: true;
+      pm25: number;
+      breakpoint_used: BreakpointRow;
+      category: string | null;
+      category_key: string | null;
+      standard_label: string;
+    }
+  | { ok: false; error: string } {
+  if (!Number.isFinite(rawAqi)) {
+    return { ok: false, error: 'AQI must be a valid number.' };
+  }
+  if (rawAqi < 0 || rawAqi > 500) {
+    return { ok: false, error: 'AQI must be between 0 and 500.' };
+  }
+
+  const table = standard === 'cpcb' ? cpcbTable : usEpaTable;
+  const bps = table.pollutants.pm25.breakpoints;
+
+  let chosen = bps[bps.length - 1];
+  for (const row of bps) {
+    if (rawAqi <= row[3]) {
+      chosen = row;
+      break;
+    }
+  }
+
+  const [bLo, bHi, iLo, iHi] = chosen;
+  const clampedI = Math.max(iLo, Math.min(iHi, rawAqi));
+  const rawPm = ((bHi - bLo) / (iHi - iLo)) * (clampedI - iLo) + bLo;
+  const pm25 = Math.round(rawPm * 100) / 100;
+  const cat = classifyAqiCategory(rawAqi, standard);
+
+  return {
+    ok: true,
+    pm25,
+    breakpoint_used: chosen,
+    category: cat?.label ?? null,
+    category_key: cat?.key ?? null,
+    standard_label: table.standard,
+  };
+}
+

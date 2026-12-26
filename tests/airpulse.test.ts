@@ -4,7 +4,7 @@ import {
   calculateCigaretteEquivalent,
   calculateCumulativeCigarettes,
 } from '../server/services/cigaretteService';
-import { calculateStandardAqi } from '../server/services/aqiService';
+import { calculateStandardAqi, invertPm25FromAqi } from '../server/services/aqiService';
 import {
   getAirQuality,
   normalizeAirQualityResponse,
@@ -240,3 +240,45 @@ describe('Live Open-Meteo Integration', () => {
     assert.ok(aq.forecast.length >= 1, 'Expected forecast days');
   });
 });
+
+describe('Two-Way AQI <-> Cigarette Converter (PM2.5 inversion)', () => {
+  it('inverts official India CPCB PM2.5 AQI boundaries accurately', () => {
+    const r50 = invertPm25FromAqi(50, 'cpcb');
+    const r100 = invertPm25FromAqi(100, 'cpcb');
+    const r500 = invertPm25FromAqi(500, 'cpcb');
+    assert.equal(r50.ok, true);
+    assert.equal(r100.ok, true);
+    assert.equal(r500.ok, true);
+    if (!r50.ok || !r100.ok || !r500.ok) return;
+    assert.equal(r50.pm25, 30);
+    assert.equal(r100.pm25, 60);
+    assert.equal(r500.pm25, 380);
+  });
+
+  it('round-trips CPCB AQI 193 <-> ~87.95 µg/m³ PM2.5', () => {
+    const inv = invertPm25FromAqi(193, 'cpcb');
+    assert.equal(inv.ok, true);
+    if (!inv.ok) return;
+    assert.ok(Math.abs(inv.pm25 - 87.95) < 0.1, `Expected ~87.95, got ${inv.pm25}`);
+    assert.equal(calculateStandardAqi({ pm25: Math.round(inv.pm25) }, 'cpcb').aqi, 193);
+  });
+
+  it('inverts official US EPA (2024) PM2.5 AQI boundaries accurately', () => {
+    const r50 = invertPm25FromAqi(50, 'us_epa');
+    const r100 = invertPm25FromAqi(100, 'us_epa');
+    const r500 = invertPm25FromAqi(500, 'us_epa');
+    assert.equal(r50.ok, true);
+    assert.equal(r100.ok, true);
+    assert.equal(r500.ok, true);
+    if (!r50.ok || !r100.ok || !r500.ok) return;
+    assert.equal(r50.pm25, 9.0);
+    assert.equal(r100.pm25, 35.4);
+    assert.equal(r500.pm25, 500.4);
+  });
+
+  it('rejects out-of-range AQI values (-5 and 600)', () => {
+    assert.equal(invertPm25FromAqi(-5, 'cpcb').ok, false);
+    assert.equal(invertPm25FromAqi(600, 'us_epa').ok, false);
+  });
+});
+
