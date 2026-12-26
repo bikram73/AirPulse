@@ -34,9 +34,9 @@ const STORAGE_KEYS = {
   theme: 'airpulse_theme',
   standard: 'airpulse_standard',
   provider: 'airpulse_provider',
-  activeLocation: 'airpulse_active_location_v2',
-  recentLocations: 'airpulse_recent_locations_v2',
-  compareLocations: 'airpulse_compare_locations_v2',
+  activeLocation: 'airpulse_active_location_v3',
+  recentLocations: 'airpulse_recent_locations_v3',
+  compareLocations: 'airpulse_compare_locations_v3',
 } as const;
 
 const VALID_ROUTES: AppRoute[] = [

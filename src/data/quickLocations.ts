@@ -7,6 +7,15 @@ import { LocationRef } from '../types/airpulse';
  */
 export const QUICK_LOCATIONS: LocationRef[] = [
   {
+    id: 'kolkata-in',
+    name: 'Kolkata',
+    admin1: 'West Bengal',
+    country: 'India',
+    latitude: 22.5726,
+    longitude: 88.3639,
+    timezone: 'Asia/Kolkata',
+  },
+  {
     id: 'bengaluru-in',
     name: 'Bengaluru',
     admin1: 'Karnataka',
@@ -31,15 +40,6 @@ export const QUICK_LOCATIONS: LocationRef[] = [
     country: 'India',
     latitude: 19.076,
     longitude: 72.8777,
-    timezone: 'Asia/Kolkata',
-  },
-  {
-    id: 'kolkata-in',
-    name: 'Kolkata',
-    admin1: 'West Bengal',
-    country: 'India',
-    latitude: 22.5726,
-    longitude: 88.3639,
     timezone: 'Asia/Kolkata',
   },
   {
@@ -116,10 +116,10 @@ export const QUICK_LOCATIONS: LocationRef[] = [
   },
 ];
 
-export const DEFAULT_LOCATION: LocationRef = QUICK_LOCATIONS[0]; // Bengaluru
+export const DEFAULT_LOCATION: LocationRef = QUICK_LOCATIONS[0]; // Kolkata
 export const DEFAULT_COMPARE_LOCATIONS: LocationRef[] = [
-  QUICK_LOCATIONS[0], // Bengaluru
-  QUICK_LOCATIONS[1], // New Delhi
+  QUICK_LOCATIONS[0], // Kolkata
+  QUICK_LOCATIONS[2], // New Delhi
   QUICK_LOCATIONS[6], // London
 ];
 
