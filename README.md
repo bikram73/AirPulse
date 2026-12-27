@@ -274,6 +274,29 @@ AirPulse integrates two free, keyless **Open-Meteo** APIs through `/server/servi
 - **Units:** Preserved verbatim from upstream responses (`µg/m³` for pollutants)
 - **Null Handling:** Any missing value is stored as `null` via `parseNullableNumber()` — never replaced with `0`
 
+### 🛰️ Optional Ground-Station API (`WAQI_API_TOKEN`)
+AirPulse uses two complementary data sources:
+- **Open-Meteo (Primary):** Global model-based air quality, historical series, and forecasts *(no API key required)*.
+- **WAQI (Secondary, Optional):** Nearest monitoring-station observations from the [World Air Quality Index API](https://aqicn.org/api/).
+
+#### 1. Configure Your Token
+Request a token from the [WAQI Data Platform](https://aqicn.org/data-platform/token/), then paste it into your local `.env` file (or under **Netlify → Site configuration → Environment variables**):
+
+```env
+WAQI_API_TOKEN=your_actual_token_here
+```
+
+> **Security Warning:** Do **not** share your token publicly or commit your `.env` file to GitHub. AirPulse reads `WAQI_API_TOKEN` strictly on the server side.
+
+#### 2. Test Whether Your Token Works
+Replace `YOUR_TOKEN` with your actual token and open or request:
+
+```text
+https://api.waqi.info/feed/bangalore/?token=YOUR_TOKEN
+```
+
+If successful, you will receive JSON containing the current **AQI**, **station information**, **timestamp**, and **available pollutant measurements**.
+
 ---
 
 <a id="aqi-calculation"></a>
