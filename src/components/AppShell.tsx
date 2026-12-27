@@ -202,7 +202,7 @@ export function AppShell({
   return (
     <div className="relative z-10 min-h-screen flex text-text-primary">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 sticky top-0 h-screen bg-surface-secondary/85 backdrop-blur-md border-r border-border-subtle flex-col p-4 overflow-y-auto">
+      <aside className="hidden lg:flex w-64 shrink-0 sticky top-0 h-screen bg-surface-secondary/72 dark:bg-surface-secondary/85 backdrop-blur-md border-r border-border-subtle flex-col p-4 overflow-y-auto">
         {renderSidebarContent()}
       </aside>
 
@@ -233,7 +233,7 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
         {/* Sticky Header */}
-        <header className="sticky top-0 z-30 h-16 lg:h-20 bg-surface-secondary/80 backdrop-blur-md border-b border-border-subtle px-4 lg:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 lg:h-20 bg-surface-secondary/70 dark:bg-surface-secondary/80 backdrop-blur-md border-b border-border-subtle px-4 lg:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

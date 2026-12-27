@@ -53,39 +53,39 @@ const DARK_PALETTES: Record<AqiCategoryKey | 'neutral', Palette> = {
 
 const LIGHT_PALETTES: Record<AqiCategoryKey | 'neutral', Palette> = {
   neutral: {
-    primary: [15, 168, 124],
-    secondary: [2, 132, 199],
-    accent: [14, 165, 233],
+    primary: [6, 130, 98],
+    secondary: [3, 105, 161],
+    accent: [13, 148, 136],
   },
   good: {
-    primary: [15, 168, 124],
-    secondary: [2, 132, 199],
-    accent: [16, 185, 129],
+    primary: [5, 135, 102],
+    secondary: [3, 105, 161],
+    accent: [16, 150, 110],
   },
   satisfactory: {
-    primary: [101, 163, 13],
-    secondary: [15, 168, 124],
-    accent: [22, 163, 74],
+    primary: [77, 124, 15],
+    secondary: [5, 135, 102],
+    accent: [21, 128, 61],
   },
   moderate: {
-    primary: [217, 119, 6],
-    secondary: [2, 132, 199],
-    accent: [245, 158, 11],
+    primary: [180, 83, 9],
+    secondary: [3, 105, 161],
+    accent: [217, 119, 6],
   },
   poor: {
-    primary: [234, 88, 12],
-    secondary: [217, 119, 6],
-    accent: [249, 115, 22],
+    primary: [194, 65, 12],
+    secondary: [180, 83, 9],
+    accent: [234, 88, 12],
   },
   'very-poor': {
-    primary: [220, 38, 38],
-    secondary: [234, 88, 12],
-    accent: [239, 68, 68],
+    primary: [185, 28, 28],
+    secondary: [194, 65, 12],
+    accent: [220, 38, 38],
   },
   severe: {
-    primary: [190, 18, 60],
-    secondary: [220, 38, 38],
-    accent: [225, 29, 72],
+    primary: [159, 18, 57],
+    secondary: [185, 28, 28],
+    accent: [190, 18, 60],
   },
 };
 
@@ -157,6 +157,7 @@ export function InteractiveAtmosphere({
   const auraOneRef = useRef<HTMLDivElement | null>(null);
   const auraTwoRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
+  const staticDrawRef = useRef<(() => void) | null>(null);
 
   const stateRef = useRef({
     enabled,
@@ -174,19 +175,20 @@ export function InteractiveAtmosphere({
   useEffect(() => {
     const key = categoryKey ?? 'neutral';
     const pal = (isDark ? DARK_PALETTES : LIGHT_PALETTES)[key];
-    const pAlpha = isDark ? 0.16 : 0.13;
-    const sAlpha = isDark ? 0.14 : 0.12;
-    const gAlpha = isDark ? 0.12 : 0.09;
+    const pAlpha = isDark ? 0.16 : 0.28;
+    const sAlpha = isDark ? 0.14 : 0.24;
+    const gAlpha = isDark ? 0.12 : 0.22;
 
     if (auraOneRef.current) {
-      auraOneRef.current.style.background = `radial-gradient(circle at center, ${rgbStr(pal.primary, pAlpha)} 0%, transparent 68%)`;
+      auraOneRef.current.style.background = `radial-gradient(circle at center, ${rgbStr(pal.primary, pAlpha)} 0%, transparent 66%)`;
     }
     if (auraTwoRef.current) {
-      auraTwoRef.current.style.background = `radial-gradient(circle at center, ${rgbStr(pal.secondary, sAlpha)} 0%, transparent 68%)`;
+      auraTwoRef.current.style.background = `radial-gradient(circle at center, ${rgbStr(pal.secondary, sAlpha)} 0%, transparent 66%)`;
     }
     if (glowRef.current) {
-      glowRef.current.style.background = `radial-gradient(circle at center, ${rgbStr(pal.primary, gAlpha)} 0%, ${rgbStr(pal.secondary, gAlpha * 0.45)} 36%, transparent 70%)`;
+      glowRef.current.style.background = `radial-gradient(circle at center, ${rgbStr(pal.primary, gAlpha)} 0%, ${rgbStr(pal.secondary, gAlpha * 0.5)} 38%, transparent 70%)`;
     }
+    staticDrawRef.current?.();
   }, [isDark, categoryKey, enabled]);
 
   useEffect(() => {
@@ -241,12 +243,13 @@ export function InteractiveAtmosphere({
     };
 
     const areaFactor = Math.max(0.65, Math.min(1.45, (width * height) / (1440 * 900)));
-    const streamCount = Math.round(52 * areaFactor);
-    const moteCount = Math.round(38 * areaFactor);
+    const streamCount = Math.round(58 * areaFactor);
+    const moteCount = Math.round(42 * areaFactor);
     const particles: Particle[] = [
       ...Array.from({ length: streamCount }, () => makeParticle('stream', true)),
       ...Array.from({ length: moteCount }, () => makeParticle('mote', true)),
     ];
+    const motes = particles.filter((p) => p.kind === 'mote');
 
     const ripples: Ripple[] = [];
     const pointer = {
@@ -333,33 +336,41 @@ export function InteractiveAtmosphere({
 
     const drawStaticFrame = () => {
       ctx.clearRect(0, 0, width, height);
-      const pal = (stateRef.current.isDark ? DARK_PALETTES : LIGHT_PALETTES)[
-        stateRef.current.key
-      ];
+      const dark = stateRef.current.isDark;
+      const pal = (dark ? DARK_PALETTES : LIGHT_PALETTES)[stateRef.current.key];
       ctx.lineCap = 'round';
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         const color = p.tone === 0 ? pal.primary : p.tone === 1 ? pal.secondary : pal.accent;
         if (p.kind === 'mote') {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = rgbStr(color, p.alpha * (stateRef.current.isDark ? 0.55 : 0.45));
+          ctx.arc(p.x, p.y, dark ? p.size : p.size * 1.25, 0, Math.PI * 2);
+          ctx.fillStyle = rgbStr(
+            color,
+            Math.min(0.85, p.alpha * (dark ? 0.55 : 1.05)),
+          );
           ctx.fill();
         } else {
           const angle = Math.sin(p.x * 0.0022) * Math.cos(p.y * 0.0024) * 0.85;
+          const len = dark ? 28 : 36;
           ctx.beginPath();
           ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + Math.cos(angle) * 28, p.y + Math.sin(angle) * 28);
-          ctx.strokeStyle = rgbStr(color, p.alpha * (stateRef.current.isDark ? 0.7 : 0.55));
-          ctx.lineWidth = p.size;
+          ctx.lineTo(p.x + Math.cos(angle) * len, p.y + Math.sin(angle) * len);
+          ctx.strokeStyle = rgbStr(
+            color,
+            Math.min(0.58, p.alpha * (dark ? 0.7 : 1.55)),
+          );
+          ctx.lineWidth = dark ? p.size : p.size + 0.6;
           ctx.stroke();
         }
       }
     };
 
     if (prefersReduced) {
+      staticDrawRef.current = drawStaticFrame;
       drawStaticFrame();
       return () => {
+        staticDrawRef.current = null;
         window.removeEventListener('resize', handleResize);
         window.removeEventListener('pointermove', handlePointerMove);
         document.removeEventListener('pointerleave', handlePointerLeave);
@@ -406,30 +417,29 @@ export function InteractiveAtmosphere({
         ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
         ctx.strokeStyle = rgbStr(
           currentPal.primary,
-          rip.strength * (dark ? 0.28 : 0.24),
+          rip.strength * (dark ? 0.30 : 0.52),
         );
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = dark ? 1.4 : 2.0;
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(rip.x, rip.y, Math.max(1, rip.radius - 14), 0, Math.PI * 2);
         ctx.strokeStyle = rgbStr(
           currentPal.secondary,
-          rip.strength * (dark ? 0.14 : 0.12),
+          rip.strength * (dark ? 0.16 : 0.32),
         );
-        ctx.lineWidth = 0.9;
+        ctx.lineWidth = dark ? 0.9 : 1.3;
         ctx.stroke();
       }
 
       // Draw gentle connecting filaments between close motes near the pointer
-      const connectDist = pointerWarmth ? 132 : 98;
+      const connectDist = pointerWarmth ? 142 : 108;
       const connectDistSq = connectDist * connectDist;
-      const motes = particles.filter((p) => p.kind === 'mote');
       for (let i = 0; i < motes.length; i++) {
         const a = motes[i];
         const adx = a.x - pointer.x;
         const ady = a.y - pointer.y;
-        const nearCursor = pointerWarmth && adx * adx + ady * ady < 230 * 230;
+        const nearCursor = pointerWarmth && adx * adx + ady * ady < 250 * 250;
         if (!nearCursor && i % 2 !== 0) continue;
 
         for (let j = i + 1; j < motes.length; j++) {
@@ -438,15 +448,15 @@ export function InteractiveAtmosphere({
           const dy = a.y - b.y;
           const dSq = dx * dx + dy * dy;
           if (dSq < connectDistSq) {
-            const fade = (1 - Math.sqrt(dSq) / connectDist) * (nearCursor ? 0.24 : 0.08);
+            const proximity = 1 - Math.sqrt(dSq) / connectDist;
+            const fade = dark
+              ? proximity * (nearCursor ? 0.24 : 0.08)
+              : proximity * (nearCursor ? 0.44 : 0.20);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = rgbStr(
-              currentPal.secondary,
-              dark ? fade : fade * 0.95,
-            );
-            ctx.lineWidth = nearCursor ? 0.95 : 0.65;
+            ctx.strokeStyle = rgbStr(currentPal.secondary, fade);
+            ctx.lineWidth = nearCursor ? (dark ? 0.95 : 1.3) : (dark ? 0.65 : 0.95);
             ctx.stroke();
           }
         }
@@ -544,27 +554,31 @@ export function InteractiveAtmosphere({
               ? currentPal.secondary
               : currentPal.accent;
 
-        const baseAlpha = p.alpha * lifeFade * (dark ? 1 : 0.82);
+        const baseAlpha = p.alpha * lifeFade * (dark ? 1 : 1.75);
 
         if (p.kind === 'stream') {
-          const tailScale = 9.5 * p.depth;
+          const tailScale = (dark ? 9.5 : 13.0) * p.depth;
           ctx.beginPath();
           ctx.moveTo(p.x - p.vx * tailScale, p.y - p.vy * tailScale);
           ctx.lineTo(p.x, p.y);
-          ctx.strokeStyle = rgbStr(color, baseAlpha);
-          ctx.lineWidth = p.size;
+          ctx.strokeStyle = rgbStr(
+            color,
+            Math.min(dark ? 0.42 : 0.56, baseAlpha),
+          );
+          ctx.lineWidth = dark ? p.size : p.size + 0.55;
           ctx.stroke();
         } else {
+          const dotRadius = dark ? p.size : p.size * 1.22;
           // Soft ambient halo for closer motes
-          if (p.depth > 0.95) {
+          if (p.depth > (dark ? 0.95 : 0.72)) {
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 2.8, 0, Math.PI * 2);
-            ctx.fillStyle = rgbStr(color, baseAlpha * (dark ? 0.14 : 0.1));
+            ctx.arc(p.x, p.y, dotRadius * 2.9, 0, Math.PI * 2);
+            ctx.fillStyle = rgbStr(color, Math.min(0.28, baseAlpha * (dark ? 0.14 : 0.18)));
             ctx.fill();
           }
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fillStyle = rgbStr(color, Math.min(0.85, baseAlpha * 1.15));
+          ctx.arc(p.x, p.y, dotRadius, 0, Math.PI * 2);
+          ctx.fillStyle = rgbStr(color, Math.min(0.85, baseAlpha * (dark ? 1.15 : 0.95)));
           ctx.fill();
         }
       }
@@ -595,11 +609,15 @@ export function InteractiveAtmosphere({
       {/* Subtle drifting atmospheric aura blobs tuned to live AQI category */}
       <div
         ref={auraOneRef}
-        className="atmosphere-drift-a absolute -top-[18%] -left-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl will-change-transform"
+        className={`atmosphere-drift-a absolute -top-[18%] -left-[12%] w-[58vw] h-[58vw] max-w-[780px] max-h-[780px] rounded-full blur-3xl will-change-transform ${
+          isDark ? '' : 'mix-blend-multiply'
+        }`}
       />
       <div
         ref={auraTwoRef}
-        className="atmosphere-drift-b absolute -bottom-[20%] -right-[10%] w-[54vw] h-[54vw] max-w-[720px] max-h-[720px] rounded-full blur-3xl will-change-transform"
+        className={`atmosphere-drift-b absolute -bottom-[20%] -right-[10%] w-[54vw] h-[54vw] max-w-[720px] max-h-[720px] rounded-full blur-3xl will-change-transform ${
+          isDark ? '' : 'mix-blend-multiply'
+        }`}
       />
 
       {/* Subtle architectural coordinate grid mask */}
@@ -608,7 +626,9 @@ export function InteractiveAtmosphere({
       {/* Cursor-following ambient halo */}
       <div
         ref={glowRef}
-        className="fixed top-0 left-0 w-[480px] h-[480px] rounded-full opacity-0 transition-opacity duration-500 will-change-transform"
+        className={`fixed top-0 left-0 w-[480px] h-[480px] rounded-full opacity-0 transition-opacity duration-500 will-change-transform ${
+          isDark ? '' : 'mix-blend-multiply'
+        }`}
       />
 
       {/* Interactive wind & particulate streamline canvas */}

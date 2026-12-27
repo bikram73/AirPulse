@@ -195,7 +195,7 @@ export function LandingPage({
               src={AIRPULSE_IMAGES.heroAtmosphere}
               alt="Earth atmospheric horizon with emerald and cyan air current ribbons"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover opacity-40 dark:opacity-35"
+              className="w-full h-full object-cover opacity-15 dark:opacity-35"
             />
             <div className="absolute inset-0 scrim-hero" />
           </div>
@@ -458,7 +458,7 @@ export function LandingPage({
                   key={mod.route}
                   type="button"
                   onClick={() => onNavigate(mod.route)}
-                  className="interactive-surface text-left bg-surface-card/85 backdrop-blur-sm border border-border-subtle rounded-xl p-5 hover:border-primary flex flex-col gap-3 cursor-pointer"
+                  className="interactive-surface text-left bg-surface-card/75 dark:bg-surface-card/85 backdrop-blur-sm border border-border-subtle rounded-xl p-5 hover:border-primary flex flex-col gap-3 cursor-pointer"
                 >
                   <Icon className={`w-6 h-6 ${mod.accent === 'primary' ? 'text-primary' : 'text-secondary'}`} />
                   <h3 className="font-headline text-base font-semibold text-text-primary">{mod.title}</h3>
@@ -469,7 +469,7 @@ export function LandingPage({
           </div>
         </section>
         {/* About the Project */}
-        <section className="border-t border-border-subtle bg-surface-secondary/55 backdrop-blur-sm">
+        <section className="border-t border-border-subtle bg-surface-secondary/45 dark:bg-surface-secondary/55 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl flex flex-col gap-2">
               <span className="text-xs font-semibold text-secondary">About the Project</span>
