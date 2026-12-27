@@ -20,7 +20,7 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 ![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat-square&logo=express&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Netlify Ready](https://img.shields.io/badge/Netlify-Ready-00C7B7?style=flat-square&logo=netlify&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passing-20D6A1?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-28_of_28_Passing-20D6A1?style=flat-square)
 ![Open-Meteo](https://img.shields.io/badge/Data-Open--Meteo%20CAMS-0EA5E9?style=flat-square)
 
 </div>
@@ -81,9 +81,9 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 |:---|:---:|:---|
 | **Landing Page** | 🏠 | Atmospheric hero, live location preview card, quick city search, preset jump buttons, signature equivalence showcase, 8-module overview, and **About the Project** band. |
 | **Overview Dashboard** | 📊 | Separate **US AQI**, **European AQI**, and **Calculated India CPCB** displays, interactive AQI gauge, 6 core pollutant cards (`PM2.5`, `PM10`, `CO`, `NO2`, `SO2`, `O3`) with 24h percentage deltas, cigarette-equivalence card, recent 24H/48H trend chart, health guidance, optional WAQI station banner, and optional AI plain-language summary. |
-| **Explore Locations** | 🧭 | Live Open-Meteo geocoding search across cities, towns, areas, states, and countries; interactive global SVG map showing live AQI only for fetched locations; quick-jump coordinates; **removable recent search chips**; one-click add/remove to comparison. |
+| **Explore Locations** | 🧭 | Live Open-Meteo geocoding search across cities, towns, areas, states, and countries; custom equirectangular SVG world map (preset pins + active live AQI marker); quick-jump coordinates; **removable recent search chips**; one-click add/remove to comparison. |
 | **AQI Calculator** | 🧮 | Supports all **8 India CPCB pollutants** (`PM2.5`, `PM10`, `NO2`, `SO2`, `CO`, `O3`, `NH3`, `Pb`) and **US EPA (2024)** standards; optional **Official Minimum Data Check** (`≥3` pollutants including `PM2.5` or `PM10`); automatic CO `µg/m³ → mg/m³` conversion; upper-breakpoint overflow flag; sub-index breakdown; Load Active City & Reset actions. |
-| **Cigarette Calculator** | 🚬 | Two modes: **Constant Exposure** (`1h`, `4h`, `8h`, `12h`, `24h`, or custom duration) and **Cumulative Hourly Exposure** (uses actual fetched hourly `PM2.5`, excludes missing hours rather than treating them as `0`, and displays valid vs. excluded counts). |
+| **Cigarette Calculator** | 🚬 | Four modes: **Constant Exposure** (`1h`, `4h`, `8h`, `12h`, `24h`, or custom duration), **Cumulative Hourly Exposure** (uses actual fetched hourly `PM2.5`, excludes missing hours rather than treating them as `0`), **AQI → Cigarettes**, and **Cigarettes → AQI** (two-way `PM2.5` breakpoint inversion for India CPCB & US EPA 2024). |
 | **Compare Locations** | ⚖️ | Parallel live comparison of **2–5 locations** on unified units with side-by-side table, lowest/highest `PM2.5` callouts, grouped bar chart, per-city error isolation, and optional AI comparison summary. |
 | **Air Quality Trends** | 📈 | Historical CAMS archive windows (**24H / 48H / 7D / 30D**), mean & peak `PM2.5`, valid vs. missing hour counts, multi-line pollutant/AQI progression chart, and hourly cigarette-equivalent area chart with `connectNulls={false}` so gaps remain visible. |
 | **Multi-Day Forecast** | 🌤️ | Selectable **3 / 5 / 7-day** forecast outlook showing peak & average **US AQI**, **European AQI**, `PM2.5`, `PM10`, and 24-hour assumed-constant cigarette equivalence, clearly labeled as model predictions. |
@@ -160,7 +160,9 @@ AirPulse/
 │   │   ├── CompareLocations.tsx    # 2–5 city live side-by-side comparison view
 │   │   ├── ExploreLocations.tsx    # Geocoding search, SVG world map & recent chips
 │   │   ├── ForecastView.tsx        # 3 / 5 / 7-day forecast cards & chart
+│   │   ├── InteractiveAtmosphere.tsx # Theme-aware interactive canvas background
 │   │   ├── LandingPage.tsx         # Marketing hero, live preview, modules & About band
+│   │   ├── LicensePage.tsx         # In-app MIT License page (#license)
 │   │   ├── MethodologySettings.tsx # Formulas, standards, theme & provider settings
 │   │   └── OverviewDashboard.tsx   # Main AQI, pollutants, trend & guidance dashboard
 │   ├── data/
@@ -175,7 +177,7 @@ AirPulse/
 │   ├── index.css                   # Tailwind v4 imports & dark/light theme CSS variables
 │   └── main.tsx                    # React entry point
 ├── tests/
-│   └── airpulse.test.ts            # 24 automated unit & live Open-Meteo integration tests
+│   └── airpulse.test.ts            # 28 automated unit & live Open-Meteo integration tests
 ├── .env.example                    # Optional server-side env var placeholders
 ├── ARCHITECTURE.md                 # System architecture & data-flow documentation
 ├── LICENSE                         # MIT License
@@ -241,7 +243,7 @@ NODE_ENV=production npm start
 
 ### 6️⃣ Run Automated Tests & Type Check
 ```bash
-npm test      # Runs 24 unit & live Open-Meteo tests
+npm test      # Runs 28 unit & live Open-Meteo tests (6 suites)
 npm run lint  # Runs TypeScript type checking (tsc --noEmit)
 ```
 
@@ -339,7 +341,7 @@ Implemented in `/server/services/cigaretteService.ts` using the **Berkeley Earth
 ## 📍 Location Exploration
 
 - **Global Autocomplete:** Debounced 300ms lookup hitting `GET /api/geocode?q=...` across cities, towns, areas, states, and countries.
-- **Interactive World Map:** Crisp equirectangular SVG map marking preset coordinates without fabricating AQI badges; only the active fetched location displays live AQI.
+- **Custom SVG World Map:** Crisp equirectangular SVG map marking preset coordinates without fabricating AQI badges; only the active fetched location displays live AQI. *(Not a tiled pan/zoom map — Leaflet/MapLibre tiles are planned under Future Enhancements.)*
 - **Removable Recent Searches:** Saved strictly as coordinates in browser `localStorage` with one-click `×` removal.
 - **Multi-City Comparison:** Compare **2–5 locations** in parallel (`POST /api/compare`) on normalized units (`US AQI`, `European AQI`, `PM2.5`, `PM10`, `Cigarettes/day`), with graceful per-location error isolation.
 
@@ -369,6 +371,7 @@ All endpoints are served by the **Express** router (`server/app.ts`) under `/api
 | `GET` | `/api/forecast?latitude=12.97&longitude=77.59&days=5` | Daily forecast summary (1–7 days). |
 | `GET` | `/api/history?latitude=12.97&longitude=77.59&days=2` | Hourly historical archive series (1–30 days). |
 | `POST` | `/api/calculate/cigarette-equivalent` | Constant-duration (`{ pm25, exposure_hours }`) or cumulative hourly (`{ hourly_pm25 }`) calculation. |
+| `POST` | `/api/calculate/aqi-cigarette-converter` | Two-way manual converter between `PM2.5` AQI and estimated cigarette-equivalents (`aqi_to_cigarettes` / `cigarettes_to_aqi`). |
 | `POST` | `/api/compare` | Parallel live comparison for 2–5 locations. |
 | `POST` | `/api/ai/explain` | Optional plain-language summary of validated JSON data (`503` if `GEMINI_API_KEY` not set). |
 
@@ -415,12 +418,13 @@ Run the automated suite using Node's built-in test runner via `tsx`:
 npm test
 ```
 
-Latest verified result: **24 / 24 passing (`5 suites`, `0 failed`)**:
+Latest verified result: **28 / 28 passing (`6 suites`, `0 failed`)**:
 - **Cigarette-Equivalent Suite (9 tests):** Exact validation of `22/24h = 1.00`, `44/24h = 2.00`, `88/24h = 4.00`, `88/8h = 1.3333`, `0/24h = 0`, rejection of negative `PM2.5` (`-10`), rejection of `0h` duration, cumulative exclusion of `null`/`undefined` hours, and all-missing input returning `null`.
 - **India CPCB NAQI Suite (8 tests):** Boundary points (`30→50`, `60→100`, `90→200`, `120→300`, `250→400`, `380→500`), interpolation (`88→193`), dominant pollutant selection, CO `µg/m³ → mg/m³` conversion, `NH3` & `Pb` support, upper-range overflow flag, official `≥3` pollutant completeness enforcement, and all-null handling.
 - **US EPA (2024) Suite (2 tests):** Updated `0.0–9.0 µg/m³` Good threshold, decimal truncation (`9.09→9.0→50`), and independent calculation vs. CPCB.
 - **Validators & Null Preservation Suite (4 tests):** Coordinate bounds, query/days validation, `parseNullableNumber` keeping missing values `null`, and Open-Meteo normalizer preserving `null`s.
-- **Live Open-Meteo Integration (1 test):** Real geocoding lookup for Kolkata followed by live air-quality, hourly, and forecast payload checks.
+- **Live Open-Meteo Integration (1 test):** Real geocoding lookup for Bengaluru followed by live air-quality, hourly, and forecast payload checks.
+- **Two-Way AQI ↔ Cigarette Converter Suite (4 tests):** Official India CPCB and US EPA (2024) `PM2.5` AQI boundary inversion, round-trip accuracy (`CPCB 193 ↔ ~87.95 µg/m³`), and rejection of out-of-range AQI values (`-5`, `600`).
 
 Additional verification checks:
 - `npm run lint` (`tsc --noEmit`) — Zero TypeScript errors
@@ -454,9 +458,11 @@ Additional verification checks:
 <a id="limitations"></a>
 ## ⚠️ Limitations
 
-- **Model Estimates vs. Regulatory Stations:** Open-Meteo values derive from Copernicus CAMS atmospheric modeling (~11 km grid), **not** hyper-local official CPCB or EPA regulatory ground monitors.
+- **Model Estimates vs. Regulatory Stations:** Open-Meteo values derive from Copernicus CAMS atmospheric modeling — **~40–45 km (`0.4°`)** resolution for the **global** CAMS dataset, and **~11 km (`0.1°`)** for the **regional European** domain — **not** hyper-local official CPCB or EPA regulatory ground monitors.
+- **Custom SVG Map:** Explore Locations renders a lightweight equirectangular SVG map with clickable presets and an active live-data pin rather than pan/zoom map tiles or pollution heatmaps.
 - **Averaging Periods:** Snapshot calculations from hourly concentrations differ from official 24-hour / 8-hour rolling regulatory averages.
-- **WAQI Unit Distinction:** Optional WAQI responses report sub-indices (`IAQI`) rather than guaranteed raw `µg/m³` concentrations, so WAQI sub-indices are **not** fed into the cigarette-equivalence formula.
+- **WAQI Unit Distinction:** Optional WAQI responses report sub-indices (`IAQI`) rather than guaranteed raw `µg/m³` concentrations, so WAQI sub-indices are shown separately in the UI and **not** fed into the cigarette-equivalence formula.
+- **Optional Gemini AI Availability:** Plain-language explanations use the `gemini-helium` Interactions API and require a valid server-side `GEMINI_API_KEY` with model access. All core AirPulse features operate without it.
 - **In-Memory Cache on Serverless:** Cold starts on serverless platforms (like Netlify Functions) reset the in-memory cache cleanly without affecting correctness.
 - **Upstream Availability:** Live features depend on external Open-Meteo availability and rate limits; when unreachable, AirPulse shows retryable error states rather than fabricated readings.
 
@@ -492,7 +498,7 @@ Additional verification checks:
 - 📥 **CSV / JSON Export:** Download historical hourly series and multi-city comparison tables for offline analysis.
 - 📱 **Installable PWA:** Offline shell caching and home-screen install support.
 - 🌍 **Localization:** Multi-language UI and localized unit/region defaults.
-- 🧭 **Interactive Tile Map:** Pan/zoom vector map tiles with heat-layer overlays.
+- 🧭 **Interactive Tile Map:** Full pan/zoom vector map tiles (`Leaflet` / `MapLibre`) with live pollution heat-layer overlays.
 
 ---
 

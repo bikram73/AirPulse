@@ -316,15 +316,37 @@ export function OverviewDashboard({
           ) : waqiError ? (
             <p className="text-xs text-warning">{waqiError}</p>
           ) : waqiData ? (
-            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-text-secondary">
-              <span>
-                Station: <strong className="text-text-primary">{waqiData.station_name || 'Nearest station'}</strong>
-              </span>
-              <span>
-                Station AQI: <strong className="text-text-primary tabular-nums">{waqiData.aqi ?? 'Unavailable'}</strong>{' '}
-                {waqiData.aqi_category ? `(${waqiData.aqi_category})` : ''}
-              </span>
-              <span className="text-text-muted">Dominant: {waqiData.dominant_pollutant ?? 'Unavailable'}</span>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-text-secondary">
+                <span>
+                  Station:{' '}
+                  {waqiData.station_url && /^https?:\/\//i.test(waqiData.station_url) ? (
+                    <a
+                      href={waqiData.station_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-text-primary font-semibold underline decoration-border-subtle hover:decoration-primary"
+                    >
+                      {waqiData.station_name || 'Nearest station'}
+                    </a>
+                  ) : (
+                    <strong className="text-text-primary">{waqiData.station_name || 'Nearest station'}</strong>
+                  )}
+                </span>
+                <span>
+                  Station AQI (IAQI): <strong className="text-text-primary tabular-nums">{waqiData.aqi ?? 'Unavailable'}</strong>{' '}
+                  {waqiData.aqi_category ? `(${waqiData.aqi_category})` : ''}
+                </span>
+                <span className="text-text-muted">Dominant: {waqiData.dominant_pollutant ?? 'Unavailable'}</span>
+              </div>
+              <p className="text-[11px] text-text-muted leading-relaxed">
+                {waqiData.notice} Open-Meteo remains the source for raw µg/m³ concentrations, forecasts, and cigarette-equivalence calculations.
+              </p>
+              {waqiData.attributions.length > 0 && (
+                <p className="text-[11px] text-text-muted">
+                  Attribution: {waqiData.attributions.join(' · ')}
+                </p>
+              )}
             </div>
           ) : null}
         </article>

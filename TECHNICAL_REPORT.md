@@ -11,7 +11,8 @@ This report summarizes the scientific methodologies, implementation specificatio
 - **Daily Formula:** `C = PM2.5 / 22` (rounded to 2 decimals for display).
 - **Duration-Scaled Formula:** `C_T = (PM2.5 × T) / (22 × 24)` (computed to 4 decimal places; `T > 0`, max `744h`).
 - **Cumulative Hourly Formula:** `C_cum = SUM(valid PM2.5_hourly × hoursPerReading) / (22 × 24)`. Missing (`null`, `undefined`, non-finite, negative) hours are **excluded** and counted separately — never replaced with `0`.
-- **Constraint:** Equivalence is **never** derived from AQI indices or WAQI `IAQI` sub-index values.
+- **Two-Way Manual Converter:** `POST /api/calculate/aqi-cigarette-converter` inverts `PM2.5` sub-index breakpoints (`invertPm25FromAqi`) for India CPCB and US EPA (2024) to convert between `PM2.5` AQI and estimated cigarette-equivalents.
+- **Constraint:** Equivalence is **never** derived from AQI indices or WAQI `IAQI` sub-index values (reverse AQI → cigarette conversion explicitly inverts single-pollutant `PM2.5` breakpoints with clear educational disclaimers).
 
 ### 1.2 India CPCB National Air Quality Index (NAQI)
 - Source table: `server/data/cpcb_breakpoints.json`.
@@ -57,7 +58,7 @@ $$I_p = \frac{I_{\text{HI}} - I_{\text{LO}}}{B_{\text{HI}} - B_{\text{LO}}}(C_p 
 
 | Check | Command | Result |
 |:---|:---|:---|
-| Automated unit + live API tests | `npm test` (`tsx --test tests/airpulse.test.ts`) | **24 / 24 passed** |
+| Automated unit + live API tests | `npm test` (`tsx --test tests/airpulse.test.ts`) | **28 / 28 passed (6 suites)** |
 | TypeScript static check | `npm run lint` (`tsc --noEmit`) | **Clean (0 errors)** |
 | Vite production build | `npm run build` | **Succeeded (`dist/` + favicons + assets)** |
 | Netlify function bundle test | `esbuild` bundle + invoked `handler` on `/health` | **200 OK** |
@@ -66,6 +67,7 @@ $$I_p = \frac{I_{\text{HI}} - I_{\text{LO}}}{B_{\text{HI}} - B_{\text{LO}}}(C_p 
 
 ## 5. Known Operational Constraints
 
-- Atmospheric model values (Copernicus CAMS) differ from ground-level regulatory station readings and should never be labeled as official CPCB/EPA station measurements.
-- Optional WAQI feed returns `IAQI` sub-indices rather than guaranteed raw `µg/m³` concentrations; AirPulse displays them separately without feeding them into cigarette-equivalence calculations.
-- Optional Gemini summaries (`POST /api/ai/explain`) strictly summarize validated JSON payloads already computed by the app and do not calculate AQI, invent missing pollutants, or provide medical diagnoses.
+- Atmospheric model values (Copernicus CAMS: **~40–45 km / 0.4°** global domain; **~11 km / 0.1°** regional European domain) differ from ground-level regulatory station readings and should never be labeled as official CPCB/EPA station measurements.
+- The Explore Locations map is a lightweight equirectangular SVG map with clickable presets and an active live-data pin rather than a tiled pan/zoom map (`Leaflet`/`MapLibre` is a future enhancement).
+- Optional WAQI feed returns `IAQI` sub-indices rather than guaranteed raw `µg/m³` concentrations; AirPulse displays them separately (with source notice and attributions) without feeding them into cigarette-equivalence calculations.
+- Optional Gemini summaries (`POST /api/ai/explain`, `gemini-helium` Interactions API) require a configured `GEMINI_API_KEY` with live model access; they strictly summarize validated JSON payloads already computed by the app and do not calculate AQI, invent missing pollutants, or provide medical diagnoses. Core features work without Gemini.
