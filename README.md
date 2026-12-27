@@ -8,19 +8,11 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 
 <br />
 
-<p align="center">
-  <a href="https://airpluse.netlify.app/">
-    <img src="https://img.shields.io/badge/🚀%20Live%20Demo-airpluse.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white" alt="Live Demo" />
-  </a>
-  <a href="https://github.com/bikram73/AirPulse">
-    <img src="https://img.shields.io/badge/GitHub%20Repository-bikram73%2FAirPulse-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository" />
-  </a>
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/⚖️%20MIT%20License-Open%20Source-16A34A?style=for-the-badge" alt="MIT License" />
-  </a>
-</p>
+[![Live Demo](https://img.shields.io/badge/Live_Demo-airpluse.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://airpluse.netlify.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-AirPulse-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/bikram73/AirPulse)
+[![MIT License](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE)
 
-<br />
+<br /><br />
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)
