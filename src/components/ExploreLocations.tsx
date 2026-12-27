@@ -116,7 +116,7 @@ export function ExploreLocations({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-headline text-3xl font-bold text-text-primary">Explore Air Quality</h1>
+        <h1 className="font-headline text-2xl sm:text-3xl font-bold text-text-primary">Explore Air Quality</h1>
         <p className="text-sm text-text-secondary mt-1">
           Search any city, town, state, or country worldwide via Open-Meteo Geocoding.
         </p>
@@ -200,8 +200,8 @@ export function ExploreLocations({
 
       {/* Interactive World Map + Live Result Card */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 relative overflow-hidden bg-surface-secondary border border-border-subtle rounded-2xl min-h-[420px] flex flex-col justify-between p-4">
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-8 relative overflow-hidden bg-surface-secondary border border-border-subtle rounded-2xl min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] flex flex-col justify-between p-3 sm:p-4">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <span className="text-xs font-semibold text-text-secondary">
               Interactive Location Map (Active Marker Shows Live Data)
             </span>
@@ -211,7 +211,7 @@ export function ExploreLocations({
           </div>
 
           <div className="relative z-10 flex-1 my-3 rounded-xl bg-surface-base border border-border-subtle overflow-hidden">
-            <svg viewBox="0 0 1000 500" className="w-full h-full min-h-[300px]" role="img" aria-label="Global air quality map">
+            <svg viewBox="0 0 1000 500" className="w-full h-full min-h-[190px] sm:min-h-[260px] lg:min-h-[300px]" role="img" aria-label="Global air quality map">
               {[100, 200, 300, 400].map((y) => (
                 <line key={`lat-${y}`} x1="0" y1={y} x2="1000" y2={y} stroke="var(--ap-border-subtle)" strokeOpacity="0.35" strokeDasharray="3 5" />
               ))}

@@ -239,11 +239,11 @@ export function CigaretteCalculator({
   const renderStandardSelector = () => (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-semibold text-text-primary">AQI Standard (PM2.5 Table)</span>
-      <div className="inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 w-fit">
+      <div className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setStd('cpcb')}
-          className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+          className={`px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
             std === 'cpcb' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'
           }`}
         >
@@ -252,7 +252,7 @@ export function CigaretteCalculator({
         <button
           type="button"
           onClick={() => setStd('us_epa')}
-          className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+          className={`px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
             std === 'us_epa' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'
           }`}
         >
@@ -268,13 +268,13 @@ export function CigaretteCalculator({
         <Clock className="w-3.5 h-3.5 text-primary" />
         <span>Exposure Duration (hours)</span>
       </span>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-5 sm:flex sm:flex-wrap gap-2">
         {DURATION_PRESETS.map((h) => (
           <button
             key={h}
             type="button"
             onClick={() => handlePresetHours(h)}
-            className={`px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+            className={`px-2 sm:px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
               hoursInput === String(h)
                 ? 'bg-primary text-on-primary border-primary'
                 : 'bg-surface-secondary text-text-secondary border-border-subtle hover:border-primary'
@@ -290,7 +290,7 @@ export function CigaretteCalculator({
         value={hoursInput}
         onChange={(e) => setHoursInput(e.target.value)}
         placeholder="Custom hours (e.g. 8 or 24)"
-        className="w-full px-4 py-2.5 rounded-xl bg-surface-secondary border border-border-subtle text-text-primary text-sm tabular-nums focus:border-primary focus:outline-none mt-1"
+        className="w-full px-4 py-2.5 rounded-xl bg-surface-secondary border border-border-subtle text-text-primary text-base sm:text-sm tabular-nums focus:border-primary focus:outline-none mt-1"
       />
     </div>
   );
@@ -303,7 +303,7 @@ export function CigaretteCalculator({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-text-primary">
+          <h1 className="font-headline text-2xl sm:text-3xl font-bold text-text-primary">
             Cigarette-Equivalent Calculator &amp; AQI Converter
           </h1>
           <p className="text-sm text-text-secondary mt-1">
@@ -311,13 +311,13 @@ export function CigaretteCalculator({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center p-1 rounded-xl bg-surface-secondary border border-border-subtle gap-1 w-fit">
+        <div className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-xl bg-surface-secondary border border-border-subtle gap-1 w-full sm:w-fit">
           {MODE_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setMode(tab.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-2.5 sm:px-3.5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-lg text-[11px] sm:text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap truncate ${
                 mode === tab.id ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -327,9 +327,9 @@ export function CigaretteCalculator({
         </div>
       </div>
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Controls */}
-        <article className="lg:col-span-6 bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-5">
+        <article className="lg:col-span-6 bg-surface-card border border-border-subtle rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
           {mode === 'duration' && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">

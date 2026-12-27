@@ -80,6 +80,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [geoResults, setGeoResults] = useState<GeoSearchResult[]>([]);
@@ -159,7 +160,7 @@ export function AppShell({
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => handleNavClick(item.route)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-3 px-3 py-3 lg:py-2.5 min-h-[44px] lg:min-h-0 rounded-lg text-sm font-medium transition-colors text-left cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-primary/15 text-primary border border-primary/30'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-elevated border border-transparent'
@@ -214,13 +215,13 @@ export function AppShell({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-72 max-w-[82vw] h-full bg-surface-secondary border-r border-border-subtle p-4 flex flex-col overflow-y-auto">
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-surface-secondary border-r border-border-subtle p-4 pt-safe pb-safe flex flex-col overflow-y-auto">
             <div className="flex justify-end mb-2">
               <button
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setMobileOpen(false)}
-                className="w-9 h-9 inline-flex items-center justify-center rounded-md bg-surface-card border border-border-subtle text-text-secondary hover:text-text-primary"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-md bg-surface-card border border-border-subtle text-text-secondary hover:text-text-primary cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -231,21 +232,21 @@ export function AppShell({
       )}
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+      <div className="flex-1 flex flex-col min-w-0 pb-24 lg:pb-0">
         {/* Sticky Header */}
-        <header className="sticky top-0 z-30 h-16 lg:h-20 bg-surface-secondary/70 dark:bg-surface-secondary/80 backdrop-blur-md border-b border-border-subtle px-4 lg:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 h-14 sm:h-16 lg:h-20 bg-surface-secondary/75 dark:bg-surface-secondary/80 backdrop-blur-md border-b border-border-subtle px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-2 sm:gap-4 pt-safe">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-card border border-border-subtle text-text-primary shrink-0"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-card border border-border-subtle text-text-primary shrink-0 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <MapPin className="w-4 h-4 text-primary shrink-0" />
-              <span className="font-headline text-base lg:text-lg font-semibold text-text-primary truncate">
+              <span className="font-headline text-sm sm:text-base lg:text-lg font-semibold text-text-primary truncate">
                 {formatLocationLabel(activeLocation)}
               </span>
             </div>
@@ -311,10 +312,22 @@ export function AppShell({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span className="hidden xl:inline text-xs text-text-muted tabular-nums whitespace-nowrap mr-1">
               {airQuality?.updated_at ? `Updated ${formatTimestamp(airQuality.updated_at)}` : 'Live sync'}
             </span>
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-label={mobileSearchOpen ? 'Close location search' : 'Search location'}
+              className={`md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border transition-colors cursor-pointer ${
+                mobileSearchOpen
+                  ? 'bg-primary/15 text-primary border-primary/50'
+                  : 'bg-surface-card text-text-secondary border-border-subtle hover:text-primary'
+              }`}
+            >
+              {mobileSearchOpen ? <X className="w-[18px] h-[18px]" /> : <Search className="w-[18px] h-[18px]" />}
+            </button>
             <button
               type="button"
               onClick={onToggleTheme}
@@ -328,7 +341,7 @@ export function AppShell({
               onClick={onRefresh}
               disabled={isRefreshing}
               aria-label="Refresh air quality data"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-elevated text-text-primary border border-border-subtle hover:border-primary text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 w-10 sm:w-auto h-10 sm:px-3.5 rounded-lg bg-surface-elevated text-text-primary border border-border-subtle hover:border-primary text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 text-primary ${isRefreshing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">{isRefreshing ? 'Syncing' : 'Refresh'}</span>
@@ -336,8 +349,68 @@ export function AppShell({
           </div>
         </header>
 
+        {/* Expandable Mobile Location Search Bar */}
+        {mobileSearchOpen && (
+          <div className="md:hidden sticky top-14 sm:top-16 z-20 bg-surface-secondary/95 backdrop-blur-md border-b border-border-subtle px-3 py-2.5">
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
+              <input
+                type="search"
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search city, town, state or country..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-card text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-base"
+              />
+            </div>
+            {query.trim().length >= 2 && (
+              <div className="mt-2 bg-surface-elevated border border-border-subtle rounded-lg p-1.5 max-h-60 overflow-y-auto">
+                <div className="px-2.5 py-1 text-[11px] font-medium text-text-muted">
+                  {searchingGeo ? 'Searching Open-Meteo Geocoding...' : 'Search Results'}
+                </div>
+                {searchError && (
+                  <div className="px-3 py-2 text-xs text-danger">{searchError}</div>
+                )}
+                {!searchingGeo && !searchError && geoResults.length === 0 && (
+                  <div className="px-3 py-2 text-xs text-text-muted">
+                    No matching locations found.
+                  </div>
+                )}
+                {geoResults.map((geo) => (
+                  <button
+                    key={geo.id}
+                    type="button"
+                    onClick={() => {
+                      setMobileSearchOpen(false);
+                      setQuery('');
+                      onSelectLocation({
+                        id: geo.id,
+                        name: geo.name,
+                        admin1: geo.admin1 ?? null,
+                        country: geo.country,
+                        latitude: geo.latitude,
+                        longitude: geo.longitude,
+                        timezone: geo.timezone ?? null,
+                      });
+                    }}
+                    className="w-full text-left px-3 py-2.5 min-h-[44px] rounded-md hover:bg-surface-card text-sm text-text-primary flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span className="truncate">
+                      {geo.name}
+                      {geo.admin1 && geo.admin1 !== geo.name ? `, ${geo.admin1}` : ''}, {geo.country}
+                    </span>
+                    <span className="text-[11px] text-text-muted tabular-nums shrink-0">
+                      {geo.latitude.toFixed(2)}, {geo.longitude.toFixed(2)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Main Content */}
-        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+        <main className="flex-1 p-3.5 sm:p-4 lg:p-6 max-w-7xl w-full mx-auto flex flex-col gap-5 sm:gap-6">
           {children}
         </main>
 
@@ -384,7 +457,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 h-16 bg-surface-secondary/95 backdrop-blur-md border-t border-border-subtle grid grid-cols-4 lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-surface-secondary/92 backdrop-blur-md border-t border-border-subtle grid grid-cols-4 pb-safe lg:hidden"
       >
         {MOBILE_BOTTOM_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -394,12 +467,18 @@ export function AppShell({
               key={item.route}
               type="button"
               onClick={() => handleNavClick(item.route)}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                active ? 'text-primary' : 'text-text-secondary'
+              className={`relative flex flex-col items-center justify-center gap-1 h-16 min-h-[44px] text-[11px] font-medium transition-colors cursor-pointer ${
+                active ? 'text-primary' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary"
+                />
+              )}
               <Icon className="w-5 h-5" />
-              <span>{item.label}</span>
+              <span className="leading-none">{item.label}</span>
             </button>
           );
         })}

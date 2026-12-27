@@ -422,7 +422,7 @@ export default function App() {
   const toastNode = toast ? (
     <div
       role="status"
-      className={`fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-surface-elevated border ${
+      className={`fixed bottom-24 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-surface-elevated border ${
         toast.tone === 'warn' ? 'border-warning/60' : 'border-primary/50'
       } text-text-primary px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-medium shadow-xl`}
     >

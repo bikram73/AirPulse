@@ -143,16 +143,16 @@ export function AqiCalculator({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-text-primary">AQI Calculator</h1>
+          <h1 className="font-headline text-2xl sm:text-3xl font-bold text-text-primary">AQI Calculator</h1>
           <p className="text-sm text-text-secondary mt-1">
             Deterministic piecewise linear interpolation using official CPCB NAQI and US EPA breakpoint tables.
           </p>
         </div>
-        <div className="inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start sm:self-auto">
+        <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setStd('cpcb')}
-            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+            className={`px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
               std === 'cpcb' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -161,7 +161,7 @@ export function AqiCalculator({
           <button
             type="button"
             onClick={() => setStd('us_epa')}
-            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+            className={`px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
               std === 'us_epa' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -170,9 +170,9 @@ export function AqiCalculator({
         </div>
       </div>
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Inputs */}
-        <article className="lg:col-span-7 bg-surface-card border border-border-subtle rounded-2xl p-6 flex flex-col gap-5">
+        <article className="lg:col-span-7 bg-surface-card border border-border-subtle rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-headline text-lg font-semibold text-text-primary">
@@ -218,7 +218,7 @@ export function AqiCalculator({
                     value={inputs[f.key]}
                     onChange={(e) => handleChange(f.key, e.target.value)}
                     placeholder="Optional (blank = missing)"
-                    className="w-full pl-3.5 pr-16 py-2.5 rounded-lg bg-surface-secondary border border-border-subtle text-text-primary placeholder:text-text-muted text-sm tabular-nums focus:border-primary focus:outline-none"
+                    className="w-full pl-3.5 pr-16 py-2.5 rounded-lg bg-surface-secondary border border-border-subtle text-text-primary placeholder:text-text-muted text-base sm:text-sm tabular-nums focus:border-primary focus:outline-none"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-text-muted">
                     {f.unit}

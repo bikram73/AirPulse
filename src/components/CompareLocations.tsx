@@ -141,7 +141,7 @@ export function CompareLocations({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-text-primary">Compare Locations</h1>
+          <h1 className="font-headline text-2xl sm:text-3xl font-bold text-text-primary">Compare Locations</h1>
           <p className="text-sm text-text-secondary mt-1">
             Side-by-side live Open-Meteo comparison (2–5 locations) on unified units and standards.
           </p>
@@ -199,7 +199,7 @@ export function CompareLocations({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Add another city to compare (e.g. Tokyo, Paris)..."
-                className="w-full px-3.5 py-2 rounded-lg bg-surface-secondary border border-border-subtle text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
+                className="w-full px-3.5 py-2.5 sm:py-2 rounded-lg bg-surface-secondary border border-border-subtle text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:outline-none"
               />
               {query.trim().length >= 2 && (
                 <div className="absolute left-0 right-0 top-11 bg-surface-elevated border border-border-subtle rounded-lg p-1.5 z-30 shadow-xl max-h-56 overflow-y-auto">
@@ -295,11 +295,14 @@ export function CompareLocations({
 
       {/* Comparison Table */}
       <section className="bg-surface-card border border-border-subtle rounded-2xl overflow-hidden">
+        <div className="sm:hidden px-4 py-2 border-b border-border-subtle bg-surface-secondary/60 text-[11px] text-text-muted">
+          Swipe horizontally to compare all metrics →
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
+          <table className="w-full min-w-[640px] text-sm text-left">
             <thead className="bg-surface-secondary border-b border-border-subtle text-xs text-text-secondary">
               <tr>
-                <th className="py-3.5 px-4 font-semibold">Location</th>
+                <th className="py-3.5 px-4 font-semibold sticky left-0 bg-surface-secondary z-10">Location</th>
                 <th className="py-3.5 px-4 font-semibold">US AQI</th>
                 <th className="py-3.5 px-4 font-semibold">European AQI</th>
                 <th className="py-3.5 px-4 font-semibold">PM2.5 (µg/m³)</th>
@@ -318,7 +321,7 @@ export function CompareLocations({
               ) : (
                 (data?.locations ?? []).map((loc) => (
                   <tr key={loc.id} className="hover:bg-surface-secondary/50 transition-colors">
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 sticky left-0 bg-surface-card z-10">
                       <div className="font-semibold text-text-primary">{loc.name}</div>
                       <div className="text-[11px] text-text-muted">
                         {loc.country} · Open-Meteo CAMS

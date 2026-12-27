@@ -56,7 +56,7 @@ export function ForecastView({ location, standard }: ForecastViewProps) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-text-primary">
+          <h1 className="font-headline text-2xl sm:text-3xl font-bold text-text-primary">
             Air Quality Forecast
           </h1>
           <p className="text-sm text-text-secondary mt-1">
@@ -64,13 +64,13 @@ export function ForecastView({ location, standard }: ForecastViewProps) {
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start lg:self-auto">
+        <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start lg:self-auto">
           {[3, 5, 7].map((d) => (
             <button
               key={d}
               type="button"
               onClick={() => setDays(d)}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+              className={`px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                 days === d ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'
               }`}
             >

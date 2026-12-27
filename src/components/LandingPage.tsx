@@ -135,12 +135,12 @@ export function LandingPage({
   return (
     <div className="relative z-10 min-h-screen flex flex-col text-text-primary">
       {/* Top Site Navigation */}
-      <header className="sticky top-0 z-40 bg-surface-base/75 backdrop-blur-md border-b border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-40 bg-surface-base/75 backdrop-blur-md border-b border-border-subtle pt-safe">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4 lg:gap-8">
           <button
             type="button"
             onClick={() => onNavigate('landing')}
-            className="flex items-center gap-2.5 shrink-0 cursor-pointer"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer"
           >
             <AirPulseLogo size={32} />
             <span className="font-headline text-lg font-bold text-text-primary tracking-tight whitespace-nowrap shrink-0">
@@ -148,7 +148,7 @@ export function LandingPage({
             </span>
           </button>
 
-          <nav aria-label="Primary site navigation" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Primary site navigation" className="hidden lg:flex items-center gap-6">
             <button type="button" onClick={() => onNavigate('overview')} className="text-sm font-medium text-text-secondary hover:text-primary transition-colors whitespace-nowrap shrink-0 cursor-pointer">
               Overview
             </button>
@@ -166,21 +166,22 @@ export function LandingPage({
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle color theme"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-card text-text-secondary border border-border-subtle hover:text-primary hover:border-primary transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-surface-card text-text-secondary border border-border-subtle hover:text-primary hover:border-primary transition-colors cursor-pointer"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('overview')}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-lg bg-primary text-on-primary text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Launch Dashboard</span>
+              <span className="sm:hidden">Dashboard</span>
+              <span className="hidden sm:inline">Launch Dashboard</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -200,14 +201,14 @@ export function LandingPage({
             <div className="absolute inset-0 scrim-hero" />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 flex flex-col gap-6">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
               <p className="max-w-2xl text-left">
-                <span className="block font-headline text-3xl sm:text-4xl lg:text-[42px] font-bold text-primary tracking-tight leading-none">
+                <span className="block font-headline text-2xl sm:text-4xl lg:text-[42px] font-bold text-primary tracking-tight leading-none">
                   AirPulse
                 </span>
                 <span
-                  className="block mt-2 font-headline text-base sm:text-lg lg:text-xl font-bold text-primary tracking-normal leading-snug"
+                  className="block mt-2 font-headline text-sm sm:text-lg lg:text-xl font-bold text-primary tracking-normal leading-snug"
                   style={{ textWrap: 'balance' }}
                 >
                   AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
@@ -215,13 +216,13 @@ export function LandingPage({
               </p>
 
               <h1
-                className="font-headline text-4xl sm:text-5xl lg:text-[56px] font-bold text-text-primary leading-[1.1] tracking-tight"
+                className="font-headline text-3xl sm:text-5xl lg:text-[56px] font-bold text-text-primary leading-[1.1] tracking-tight"
                 style={{ textWrap: 'balance' }}
               >
                 Breathe Smarter. Understand Your Air.
               </h1>
 
-              <p className="text-base sm:text-lg text-text-secondary max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-lg text-text-secondary max-w-xl leading-relaxed">
                 Track live PM2.5, PM10, and trace gases across any city worldwide, compare
                 US EPA, European, and India CPCB calculations, and translate particulate exposure
                 into educational cigarette-equivalent metrics.
@@ -238,12 +239,12 @@ export function LandingPage({
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search city, town, state or country..."
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-secondary text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-sm"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-secondary text-text-primary placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none text-base sm:text-sm"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary hover:opacity-90 font-semibold text-sm whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-lg bg-primary text-on-primary hover:opacity-90 font-semibold text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Inspect Air</span>
                   <Activity className="w-4 h-4" />
@@ -257,7 +258,7 @@ export function LandingPage({
                     key={loc.id}
                     type="button"
                     onClick={() => onSelectLocation(loc)}
-                    className="px-2.5 py-1 rounded-md bg-surface-card/80 border border-border-subtle hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                    className="px-3 py-2 sm:px-2.5 sm:py-1 min-h-[38px] sm:min-h-0 rounded-md bg-surface-card/85 border border-border-subtle hover:border-primary hover:text-primary transition-colors cursor-pointer"
                   >
                     {loc.name}
                   </button>

@@ -75,19 +75,19 @@ export function AirQualityTrends({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-text-primary">Air Quality Trends</h1>
+          <h1 className="font-headline text-2xl sm:text-3xl font-bold text-text-primary">Air Quality Trends</h1>
           <p className="text-sm text-text-secondary mt-1">
             Historical Open-Meteo / Copernicus CAMS model archive for {formatLocationLabel(activeLocation)}.
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start lg:self-auto">
+        <div className="grid grid-cols-4 w-full sm:w-auto sm:inline-flex items-center p-1 rounded-lg bg-surface-secondary border border-border-subtle gap-1 self-start lg:self-auto">
           {RANGE_OPTIONS.map((opt) => (
             <button
               key={opt.days}
               type="button"
               onClick={() => setDays(opt.days)}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
+              className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                 days === opt.days
                   ? 'bg-primary text-on-primary'
                   : 'text-text-secondary hover:text-text-primary'
@@ -100,7 +100,7 @@ export function AirQualityTrends({
       </div>
 
       {/* Quick Location Switcher */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1">
         {QUICK_LOCATIONS.slice(0, 6).map((loc) => (
           <button
             key={loc.id}

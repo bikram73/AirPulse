@@ -77,6 +77,7 @@
     color: var(--ap-text-primary);
     font-family: "Inter", sans-serif;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
@@ -84,6 +85,7 @@
     color: var(--ap-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 
   button,
@@ -202,4 +204,23 @@ html:not(.dark) .atmosphere-grid {
     transform: none;
   }
 }
+
+/* Mobile & tablet safe-area and scroll helpers */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 
