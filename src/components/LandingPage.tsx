@@ -15,6 +15,13 @@ import {
   BookOpen,
   Sun,
   Moon,
+  Database,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Scale,
+  Radio,
+  ExternalLink,
 } from 'lucide-react';
 import { AirQualityPayload, AppRoute, AqiStandard, LocationRef } from '../types/airpulse';
 import { AIRPULSE_IMAGES } from '../lib/assets';
@@ -50,28 +57,28 @@ const MODULES: Array<{
   {
     route: 'overview',
     title: 'Overview Dashboard',
-    desc: 'Live US & European AQI, 6 pollutants, trend chart, and guidance.',
+    desc: 'Live US, European & calculated India CPCB AQI, 6 pollutants, trends, and guidance.',
     icon: LayoutDashboard,
     accent: 'primary',
   },
   {
     route: 'explore',
     title: 'Explore Locations',
-    desc: 'Global Open-Meteo search and interactive station map.',
+    desc: 'Global Open-Meteo search and custom SVG world map with preset location pins.',
     icon: Globe,
     accent: 'secondary',
   },
   {
     route: 'aqi-calculator',
     title: 'AQI Calculator',
-    desc: 'Deterministic India CPCB (8 pollutants) & US EPA calculator.',
+    desc: 'Deterministic India CPCB (8 pollutants) & US EPA (2024) calculator.',
     icon: Calculator,
     accent: 'primary',
   },
   {
     route: 'cigarette-calculator',
     title: 'Cigarette Calculator',
-    desc: 'Duration and cumulative hourly PM2.5 equivalence.',
+    desc: 'Duration, cumulative hourly, and two-way AQI ↔ Cigarette conversion.',
     icon: FlaskConical,
     accent: 'secondary',
   },
@@ -378,7 +385,7 @@ export function LandingPage({
               <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between gap-4">
                 <div>
                   <span className="text-xs font-semibold text-primary block mb-1">
-                    Multi-City Telemetry
+                    Multi-City Model Data
                   </span>
                   <h3 className="font-headline text-2xl font-semibold text-white">
                     Compare Urban Exposure
@@ -405,27 +412,30 @@ export function LandingPage({
               <p className="text-sm sm:text-base text-text-secondary leading-relaxed">
                 AirPulse applies the Berkeley Earth approximation (
                 <code className="font-mono text-text-primary text-xs">C = PM2.5 / 22</code>) across
-                constant durations or cumulative hourly observations — never from AQI — to provide
-                an approximate educational comparison.
+                constant durations or cumulative hourly observations — direct calculations always use{' '}
+                <code className="font-mono text-text-primary text-xs">PM2.5</code>, with an optional
+                manual two-way <code className="font-mono text-text-primary text-xs">AQI ↔ Cigarettes</code>{' '}
+                estimator via <code className="font-mono text-text-primary text-xs">PM2.5</code> breakpoint
+                inversion.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                 <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
-                  <span className="font-headline text-2xl font-bold text-aqi-good tabular-nums block">
+                  <span className="font-headline text-2xl font-bold text-primary tabular-nums block">
                     1.0
                   </span>
                   <span className="text-xs text-text-secondary mt-1 block">eq/day at 22 µg/m³</span>
                 </div>
                 <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
                   <span className="font-headline text-2xl font-bold text-aqi-poor tabular-nums block">
-                    4.0
-                  </span>
-                  <span className="text-xs text-text-secondary mt-1 block">eq/day at 88 µg/m³</span>
-                </div>
-                <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
-                  <span className="font-headline text-2xl font-bold text-aqi-severe tabular-nums block">
                     1.33
                   </span>
                   <span className="text-xs text-text-secondary mt-1 block">eq for 8h at 88 µg/m³</span>
+                </div>
+                <div className="bg-surface-card border border-border-subtle rounded-xl p-4">
+                  <span className="font-headline text-2xl font-bold text-aqi-severe tabular-nums block">
+                    4.0
+                  </span>
+                  <span className="text-xs text-text-secondary mt-1 block">eq/day at 88 µg/m³</span>
                 </div>
               </div>
             </div>
@@ -471,27 +481,150 @@ export function LandingPage({
         </section>
         {/* About the Project */}
         <section className="border-t border-border-subtle bg-surface-secondary/45 dark:bg-surface-secondary/55 backdrop-blur-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="max-w-2xl flex flex-col gap-2">
-              <span className="text-xs font-semibold text-secondary">About the Project</span>
-              <h2 className="font-headline text-xl sm:text-2xl font-bold text-text-primary">
-                AirPulse – AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
-              </h2>
-              <p className="text-sm text-text-secondary leading-relaxed">
-                AirPulse combines live Open-Meteo (Copernicus CAMS) air-quality telemetry with
-                official India CPCB and US EPA (2024) breakpoint calculations and the Berkeley Earth
-                PM2.5 cigarette-equivalent approximation, making environmental exposure transparent,
-                verifiable, and easy to understand across any location worldwide.
-              </p>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 flex flex-col gap-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="max-w-2xl flex flex-col gap-2">
+                <span className="text-xs font-semibold text-secondary">About the Project</span>
+                <h2 className="font-headline text-xl sm:text-2xl lg:text-3xl font-bold text-text-primary">
+                  AirPulse – AI-Powered Air Quality Intelligence &amp; Cigarette Equivalence Calculator
+                </h2>
+                <p className="text-sm text-text-secondary leading-relaxed">
+                  AirPulse combines live, keyless Open-Meteo (Copernicus CAMS) model-based air-quality
+                  data with deterministic India CPCB and US EPA (2024) breakpoint calculations and the
+                  Berkeley Earth PM2.5 cigarette-equivalent approximation—built to keep environmental
+                  exposure transparent, verifiable, and easy to understand across any location worldwide.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-auto">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('methodology')}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-card border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary whitespace-nowrap cursor-pointer transition-colors"
+                >
+                  <span>Read Methodology</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-primary" />
+                </button>
+                <a
+                  href="https://github.com/bikram73/AirPulse"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface-card border border-border-subtle hover:border-secondary text-xs font-semibold text-text-primary whitespace-nowrap transition-colors"
+                >
+                  <span>GitHub</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-secondary" />
+                </a>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('methodology')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-card border border-border-subtle hover:border-primary text-xs font-semibold text-text-primary whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
-            >
-              <span>Read Methodology</span>
-              <ArrowRight className="w-3.5 h-3.5 text-primary" />
-            </button>
+
+            {/* Scientific Standards & Data Integrity */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-surface-card/80 dark:bg-surface-card/85 backdrop-blur-sm border border-border-subtle rounded-xl p-5 flex flex-col gap-2.5">
+                <div className="flex items-center gap-2 text-primary">
+                  <Radio className="w-4 h-4 shrink-0" />
+                  <h3 className="font-headline text-sm font-semibold text-text-primary">
+                    Transparent Data Sources
+                  </h3>
+                </div>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Powered by Open-Meteo (Copernicus CAMS: ~40–45 km global grid, ~11 km regional
+                  European domain) with no API key required. Optional WAQI ground-station{' '}
+                  <code className="font-mono text-text-primary">IAQI</code> readings are shown
+                  separately with attribution and never fed into cigarette math.
+                </p>
+              </div>
+
+              <div className="bg-surface-card/80 dark:bg-surface-card/85 backdrop-blur-sm border border-border-subtle rounded-xl p-5 flex flex-col gap-2.5">
+                <div className="flex items-center gap-2 text-secondary">
+                  <Scale className="w-4 h-4 shrink-0" />
+                  <h3 className="font-headline text-sm font-semibold text-text-primary">
+                    Deterministic AQI Standards
+                  </h3>
+                </div>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Computes India CPCB NAQI across 8 pollutants (with CO{' '}
+                  <code className="font-mono text-text-primary">µg/m³ → mg/m³</code> conversion and
+                  optional minimum-data check) and US EPA (2024) breakpoints with official truncation
+                  rules and upper-range overflow flags.
+                </p>
+              </div>
+
+              <div className="bg-surface-card/80 dark:bg-surface-card/85 backdrop-blur-sm border border-border-subtle rounded-xl p-5 flex flex-col gap-2.5">
+                <div className="flex items-center gap-2 text-primary">
+                  <Database className="w-4 h-4 shrink-0" />
+                  <h3 className="font-headline text-sm font-semibold text-text-primary">
+                    Zero Fake Data Policy
+                  </h3>
+                </div>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Missing upstream readings stay strictly <code className="font-mono text-text-primary">null</code>{' '}
+                  and render as &ldquo;Unavailable&rdquo;—never turned into zero. Trend charts leave
+                  visible gaps, and cumulative exposure excludes missing hours while reporting valid
+                  vs. excluded counts.
+                </p>
+              </div>
+            </div>
+
+            {/* Technical, Privacy & Experience Strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-surface-card/70 dark:bg-surface-card/75 border border-border-subtle rounded-xl p-4 flex items-start gap-3">
+                <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <h4 className="font-headline text-xs font-semibold text-text-primary">
+                    No Database or Login
+                  </h4>
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
+                    Stateless backend; theme, default standard, and saved coordinates stay in browser{' '}
+                    <code className="font-mono text-text-primary">localStorage</code> only.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-surface-card/70 dark:bg-surface-card/75 border border-border-subtle rounded-xl p-4 flex items-start gap-3">
+                <Sparkles className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <h4 className="font-headline text-xs font-semibold text-text-primary">
+                    Optional AI Summaries
+                  </h4>
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
+                    Plain-language explanations summarize validated metrics when a server-side Gemini
+                    key is configured; core tools work fully without it.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-surface-card/70 dark:bg-surface-card/75 border border-border-subtle rounded-xl p-4 flex items-start gap-3">
+                <Smartphone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <h4 className="font-headline text-xs font-semibold text-text-primary">
+                    Responsive &amp; Theme-Aware
+                  </h4>
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
+                    Mobile, tablet, and desktop layouts with dark/light modes, adaptive favicons, and
+                    an AQI-reactive background animation.
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-surface-card/70 dark:bg-surface-card/75 border border-border-subtle rounded-xl p-4 flex items-start gap-3">
+                <BookOpen className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <h4 className="font-headline text-xs font-semibold text-text-primary">
+                    Open Source · MIT License
+                  </h4>
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
+                    Built with React 19, TypeScript, Vite, Express, Recharts &amp; Tailwind CSS.{' '}
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('license')}
+                      className="text-primary hover:underline font-medium cursor-pointer"
+                    >
+                      View license
+                    </button>
+                    .
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
