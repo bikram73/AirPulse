@@ -22,6 +22,7 @@ import {
   Scale,
   Radio,
   ExternalLink,
+  ChevronDown,
 } from 'lucide-react';
 import { AirQualityPayload, AppRoute, AqiStandard, LocationRef } from '../types/airpulse';
 import { AIRPULSE_IMAGES } from '../lib/assets';
@@ -112,6 +113,41 @@ const MODULES: Array<{
   },
 ];
 
+const FAQ_ITEMS: Array<{ q: string; a: string }> = [
+  {
+    q: 'Where does AirPulse get its air quality data?',
+    a: 'AirPulse uses the free, keyless Open-Meteo Air Quality and Geocoding APIs powered by Copernicus CAMS atmospheric modeling (~40–45 km global grid; ~11 km regional European domain). When a server-side WAQI_API_TOKEN is configured, nearest ground-station IAQI observations from WAQI are shown separately with source attribution.',
+  },
+  {
+    q: 'Do I need an API key, account, or database to use AirPulse?',
+    a: 'No. Core features—live air quality, trends, forecasts, calculators, and city comparisons—work completely without an API key, login, or database. Your theme, default AQI standard, and saved locations stay only in your browser localStorage.',
+  },
+  {
+    q: 'How is cigarette equivalence calculated?',
+    a: 'AirPulse applies the Berkeley Earth educational rule of thumb (22 µg/m³ PM2.5 over 24 hours ≈ 1 cigarette/day). It supports constant-duration scaling, cumulative hourly PM2.5 exposure (excluding missing hours), and a manual two-way AQI ↔ Cigarettes estimator via single-pollutant PM2.5 breakpoint inversion.',
+  },
+  {
+    q: 'Is breathing polluted air medically identical to smoking cigarettes?',
+    a: 'No. The cigarette-equivalent figure is an approximate educational comparison based on PM2.5 exposure. Real-world health effects depend on particle composition, exposure duration, individual health, and other pollutants.',
+  },
+  {
+    q: 'Why do US AQI, European AQI, and India CPCB show different numbers?',
+    a: 'Each standard uses its own pollutant breakpoints, averaging assumptions, and category scales. AirPulse displays provider-reported US AQI, provider-reported European AQI, and its deterministic India CPCB NAQI calculation separately so they are never mixed together.',
+  },
+  {
+    q: 'What happens when a pollutant reading is missing?',
+    a: 'Missing upstream readings remain strictly null and render as "Unavailable"—never turned into 0. Trend charts keep visible gaps, and cumulative exposure calculations exclude missing hours while showing valid vs. excluded counts.',
+  },
+  {
+    q: 'Does the Explore map show live ground-station pins?',
+    a: 'No. Explore Locations uses a lightweight custom SVG world map with clickable preset location pins and a live marker for the active Open-Meteo (CAMS model) location. It is not a tiled pan/zoom map or a live monitoring-station network.',
+  },
+  {
+    q: 'Does AirPulse require Gemini AI to work?',
+    a: 'No. Optional AI summaries only create plain-language explanations of already-validated metrics when a server-side GEMINI_API_KEY is configured. Every dashboard, chart, and calculator works fully without it.',
+  },
+];
+
 export function LandingPage({
   onNavigate,
   featuredLocation,
@@ -125,6 +161,7 @@ export function LandingPage({
   onSelectLocation,
 }: LandingPageProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const featAqi = getDisplayAqiFromPayload(airQuality, standard);
   const featCat = getAqiCategory(featAqi, standard);
   const pm25 = airQuality?.current.pm25 ?? null;
@@ -624,6 +661,80 @@ export function LandingPage({
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Q&A Section */}
+        <section
+          aria-labelledby="faq-heading"
+          className="border-t border-border-subtle"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <span className="text-xs font-semibold text-primary">Q&amp;A</span>
+              <h2
+                id="faq-heading"
+                className="font-headline text-2xl sm:text-3xl font-bold text-text-primary leading-tight"
+                style={{ textWrap: 'balance' }}
+              >
+                Frequently Asked Questions
+              </h2>
+              <p className="text-sm text-text-secondary leading-relaxed">
+                Quick answers about our data sources, AQI standards, cigarette-equivalence math, and privacy.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('methodology')}
+                className="inline-flex items-center gap-1.5 text-secondary hover:underline font-semibold text-xs cursor-pointer self-start mt-1"
+              >
+                <span>Explore Full Methodology</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="lg:col-span-8 flex flex-col gap-3">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className={`rounded-xl border transition-colors backdrop-blur-sm ${
+                      isOpen
+                        ? 'bg-surface-card/90 border-primary/40'
+                        : 'bg-surface-card/75 border-border-subtle hover:border-primary/30'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      id={`faq-btn-${idx}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-panel-${idx}`}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
+                    >
+                      <span className="font-headline text-sm sm:text-[15px] font-semibold text-text-primary">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 text-text-secondary transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-primary' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div
+                        id={`faq-panel-${idx}`}
+                        role="region"
+                        aria-labelledby={`faq-btn-${idx}`}
+                        className="px-5 pb-4 pt-0 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-border-subtle/60"
+                      >
+                        <p className="pt-3">{item.a}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
