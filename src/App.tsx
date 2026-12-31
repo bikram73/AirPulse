@@ -31,7 +31,6 @@ import { CompareLocations } from './components/CompareLocations';
 import { AirQualityTrends } from './components/AirQualityTrends';
 import { ForecastView } from './components/ForecastView';
 import { MethodologySettings } from './components/MethodologySettings';
-import { LicensePage } from './components/LicensePage';
 
 const STORAGE_KEYS = {
   theme: 'airpulse_theme',
@@ -54,7 +53,6 @@ const VALID_ROUTES: AppRoute[] = [
   'forecast',
   'methodology',
   'settings',
-  'license',
 ];
 
 function getInitialRoute(): AppRoute {
@@ -563,7 +561,6 @@ export default function App() {
             onResetDefaults={handleResetDefaults}
           />
         )}
-        {route === 'license' && <LicensePage />}
       </AppShell>
       {toastNode}
     </>

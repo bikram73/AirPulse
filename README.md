@@ -162,7 +162,6 @@ AirPulse/
 │   │   ├── ForecastView.tsx        # 3 / 5 / 7-day forecast cards & chart
 │   │   ├── InteractiveAtmosphere.tsx # Theme-aware interactive canvas background
 │   │   ├── LandingPage.tsx         # Marketing hero, live preview, modules & About band
-│   │   ├── LicensePage.tsx         # In-app MIT License page (#license)
 │   │   ├── MethodologySettings.tsx # Formulas, standards, theme & provider settings
 │   │   └── OverviewDashboard.tsx   # Main AQI, pollutants, trend & guidance dashboard
 │   ├── data/
@@ -507,7 +506,7 @@ Additional verification checks:
 
 - **GitHub Repository:** [https://github.com/bikram73/AirPulse](https://github.com/bikram73/AirPulse)
 - **Live Deployment:** [https://airpluse.netlify.app/](https://airpluse.netlify.app/)
-- **License:** Distributed under the **[MIT License](./LICENSE)** (also viewable in-app at [airpluse.netlify.app/#license](https://airpluse.netlify.app/#license)).
+- **License:** Distributed under the **[MIT License](./LICENSE)**.
 - **Acknowledgements:**
   - **Open-Meteo** & **ECMWF / Copernicus Atmosphere Monitoring Service (CAMS)** for open atmospheric data access.
   - **Berkeley Earth** for publishing the educational PM2.5-to-cigarette equivalence reference.

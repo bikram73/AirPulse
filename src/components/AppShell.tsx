@@ -438,18 +438,9 @@ export function AppShell({
               </a>{' '}
               data.
             </p>
-            <div className="flex items-center gap-3 flex-wrap">
-              <p className="text-text-tertiary">
-                Model estimates — not official CPCB or EPA station readings.
-              </p>
-              <button
-                type="button"
-                onClick={() => handleNavClick('license')}
-                className="text-primary hover:underline font-medium cursor-pointer shrink-0"
-              >
-                MIT License
-              </button>
-            </div>
+            <p className="text-text-tertiary">
+              Model estimates — not official CPCB or EPA station readings.
+            </p>
           </div>
         </footer>
       </div>
