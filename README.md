@@ -81,7 +81,7 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 |:---|:---:|:---|
 | **Landing Page** | 🏠 | Atmospheric hero, live location preview card, quick city search, preset jump buttons, signature equivalence showcase, 8-module overview, and **About the Project** band. |
 | **Overview Dashboard** | 📊 | Separate **US AQI**, **European AQI**, and **Calculated India CPCB** displays, interactive AQI gauge, 6 core pollutant cards (`PM2.5`, `PM10`, `CO`, `NO2`, `SO2`, `O3`) with 24h percentage deltas, cigarette-equivalence card, recent 24H/48H trend chart, health guidance, optional WAQI station banner, and optional AI plain-language summary. |
-| **Explore Locations** | 🧭 | Live Open-Meteo geocoding search across cities, towns, areas, states, and countries; custom equirectangular SVG world map (preset pins + active live AQI marker); quick-jump coordinates; **removable recent search chips**; one-click add/remove to comparison. |
+| **Explore Locations** | 🧭 | Live Open-Meteo geocoding search across cities, towns, areas, states, and countries; interactive **Leaflet** map with **Map (Dark/Light)**, **Satellite**, and **Street** layers, preset pins, click-anywhere coordinate lookup, and active live AQI marker; quick-jump coordinates; **removable recent search chips**; one-click add/remove to comparison. |
 | **AQI Calculator** | 🧮 | Supports all **8 India CPCB pollutants** (`PM2.5`, `PM10`, `NO2`, `SO2`, `CO`, `O3`, `NH3`, `Pb`) and **US EPA (2024)** standards; optional **Official Minimum Data Check** (`≥3` pollutants including `PM2.5` or `PM10`); automatic CO `µg/m³ → mg/m³` conversion; upper-breakpoint overflow flag; sub-index breakdown; Load Active City & Reset actions. |
 | **Cigarette Calculator** | 🚬 | Four modes: **Constant Exposure** (`1h`, `4h`, `8h`, `12h`, `24h`, or custom duration), **Cumulative Hourly Exposure** (uses actual fetched hourly `PM2.5`, excludes missing hours rather than treating them as `0`), **AQI → Cigarettes**, and **Cigarettes → AQI** (two-way `PM2.5` breakpoint inversion for India CPCB & US EPA 2024). |
 | **Compare Locations** | ⚖️ | Parallel live comparison of **2–5 locations** on unified units with side-by-side table, lowest/highest `PM2.5` callouts, grouped bar chart, per-city error isolation, and optional AI comparison summary. |
@@ -158,9 +158,10 @@ AirPulse/
 │   │   ├── AqiGauge.tsx            # Null-safe semicircular SVG AQI gauge
 │   │   ├── CigaretteCalculator.tsx # Constant-duration & cumulative hourly calculator
 │   │   ├── CompareLocations.tsx    # 2–5 city live side-by-side comparison view
-│   │   ├── ExploreLocations.tsx    # Geocoding search, SVG world map & recent chips
+│   │   ├── ExploreLocations.tsx    # Geocoding search, interactive map & recent chips
 │   │   ├── ForecastView.tsx        # 3 / 5 / 7-day forecast cards & chart
 │   │   ├── InteractiveAtmosphere.tsx # Theme-aware interactive canvas background
+│   │   ├── InteractiveWorldMap.tsx # Leaflet map (CARTO Dark/Voyager, Esri Satellite, OSM)
 │   │   ├── LandingPage.tsx         # Marketing hero, live preview, modules & About band
 │   │   ├── MethodologySettings.tsx # Formulas, standards, theme & provider settings
 │   │   └── OverviewDashboard.tsx   # Main AQI, pollutants, trend & guidance dashboard
@@ -340,7 +341,7 @@ Implemented in `/server/services/cigaretteService.ts` using the **Berkeley Earth
 ## 📍 Location Exploration
 
 - **Global Autocomplete:** Debounced 300ms lookup hitting `GET /api/geocode?q=...` across cities, towns, areas, states, and countries.
-- **Custom SVG World Map:** Crisp equirectangular SVG map marking preset coordinates without fabricating AQI badges; only the active fetched location displays live AQI. *(Not a tiled pan/zoom map — Leaflet/MapLibre tiles are planned under Future Enhancements.)*
+- **Interactive Tile Map (Leaflet):** Real pan-and-zoom world map powered by keyless basemaps — **CARTO Dark Matter / Voyager** (auto-synced with theme), **Esri World Imagery Satellite** (with place labels), and **OpenStreetMap Street**. Preset pins show no fabricated AQI; click any pin or anywhere on the map to fetch live Open-Meteo readings for those coordinates.
 - **Removable Recent Searches:** Saved strictly as coordinates in browser `localStorage` with one-click `×` removal.
 - **Multi-City Comparison:** Compare **2–5 locations** in parallel (`POST /api/compare`) on normalized units (`US AQI`, `European AQI`, `PM2.5`, `PM10`, `Cigarettes/day`), with graceful per-location error isolation.
 
@@ -458,7 +459,6 @@ Additional verification checks:
 ## ⚠️ Limitations
 
 - **Model Estimates vs. Regulatory Stations:** Open-Meteo values derive from Copernicus CAMS atmospheric modeling — **~40–45 km (`0.4°`)** resolution for the **global** CAMS dataset, and **~11 km (`0.1°`)** for the **regional European** domain — **not** hyper-local official CPCB or EPA regulatory ground monitors.
-- **Custom SVG Map:** Explore Locations renders a lightweight equirectangular SVG map with clickable presets and an active live-data pin rather than pan/zoom map tiles or pollution heatmaps.
 - **Averaging Periods:** Snapshot calculations from hourly concentrations differ from official 24-hour / 8-hour rolling regulatory averages.
 - **WAQI Unit Distinction:** Optional WAQI responses report sub-indices (`IAQI`) rather than guaranteed raw `µg/m³` concentrations, so WAQI sub-indices are shown separately in the UI and **not** fed into the cigarette-equivalence formula.
 - **Optional Gemini AI Availability:** Plain-language explanations use the `gemini-helium` Interactions API and require a valid server-side `GEMINI_API_KEY` with model access. All core AirPulse features operate without it.
@@ -497,7 +497,7 @@ Additional verification checks:
 - 📥 **CSV / JSON Export:** Download historical hourly series and multi-city comparison tables for offline analysis.
 - 📱 **Installable PWA:** Offline shell caching and home-screen install support.
 - 🌍 **Localization:** Multi-language UI and localized unit/region defaults.
-- 🧭 **Interactive Tile Map:** Full pan/zoom vector map tiles (`Leaflet` / `MapLibre`) with live pollution heat-layer overlays.
+- 🧭 **Live Map Heat Layers:** Real-time gridded PM2.5 / AQI heatmap overlays on top of the interactive Leaflet map.
 
 ---
 

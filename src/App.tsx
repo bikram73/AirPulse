@@ -504,6 +504,7 @@ export default function App() {
             recentLocations={recentLocations}
             compareLocations={compareLocations}
             standard={standard}
+            isDark={isDark}
             onSelectLocation={handleSelectLocation}
             onRemoveRecent={handleRemoveRecentLocation}
             onToggleCompare={handleToggleCompare}

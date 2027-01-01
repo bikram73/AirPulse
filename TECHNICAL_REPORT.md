@@ -68,6 +68,6 @@ $$I_p = \frac{I_{\text{HI}} - I_{\text{LO}}}{B_{\text{HI}} - B_{\text{LO}}}(C_p 
 ## 5. Known Operational Constraints
 
 - Atmospheric model values (Copernicus CAMS: **~40–45 km / 0.4°** global domain; **~11 km / 0.1°** regional European domain) differ from ground-level regulatory station readings and should never be labeled as official CPCB/EPA station measurements.
-- The Explore Locations map is a lightweight equirectangular SVG map with clickable presets and an active live-data pin rather than a tiled pan/zoom map (`Leaflet`/`MapLibre` is a future enhancement).
+- Explore Locations uses an interactive pan/zoom **Leaflet** tile map (CARTO Dark Matter / Voyager, Esri Satellite with labels, and OpenStreetMap Street) showing preset pins and click-anywhere Open-Meteo coordinate lookups rather than a live ground-station heatmap layer.
 - Optional WAQI feed returns `IAQI` sub-indices rather than guaranteed raw `µg/m³` concentrations; AirPulse displays them separately (with source notice and attributions) without feeding them into cigarette-equivalence calculations.
 - Optional Gemini summaries (`POST /api/ai/explain`, `gemini-helium` Interactions API) require a configured `GEMINI_API_KEY` with live model access; they strictly summarize validated JSON payloads already computed by the app and do not calculate AQI, invent missing pollutants, or provide medical diagnoses. Core features work without Gemini.

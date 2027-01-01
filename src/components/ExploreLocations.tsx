@@ -17,6 +17,7 @@ import {
   getDisplayAqiFromPayload,
 } from '../lib/aqi';
 import { geocodeSearch } from '../lib/apiClient';
+import { InteractiveWorldMap } from './InteractiveWorldMap';
 
 interface ExploreLocationsProps {
   activeLocation: LocationRef;
@@ -24,31 +25,12 @@ interface ExploreLocationsProps {
   recentLocations: LocationRef[];
   compareLocations: LocationRef[];
   standard: AqiStandard;
+  isDark: boolean;
   onSelectLocation: (loc: LocationRef) => void;
   onRemoveRecent: (id: string) => void;
   onToggleCompare: (loc: LocationRef) => void;
   onNavigate: (route: AppRoute) => void;
 }
-
-function projectLonLat(lon: number, lat: number): { x: number; y: number } {
-  const x = ((lon + 180) / 360) * 1000;
-  const y = ((90 - lat) / 180) * 500;
-  return { x, y };
-}
-
-const WORLD_LAND_PATHS = [
-  'M 90 90 L 145 70 L 230 75 L 280 95 L 295 140 L 265 180 L 235 205 L 220 230 L 195 235 L 180 205 L 145 180 L 120 140 Z',
-  'M 310 45 L 365 40 L 380 75 L 340 100 L 315 80 Z',
-  'M 235 255 L 285 260 L 330 305 L 325 360 L 290 425 L 265 445 L 250 400 L 245 330 L 225 290 Z',
-  'M 465 90 L 520 82 L 560 95 L 555 135 L 520 148 L 480 150 L 460 128 Z',
-  'M 455 100 L 472 98 L 474 118 L 456 118 Z',
-  'M 465 170 L 540 165 L 590 210 L 605 265 L 568 345 L 540 385 L 505 365 L 490 290 L 455 245 Z',
-  'M 560 85 L 675 72 L 805 88 L 875 115 L 860 165 L 820 185 L 790 235 L 740 245 L 700 225 L 650 235 L 615 200 L 570 168 L 555 125 Z',
-  'M 685 210 L 725 212 L 732 250 L 705 280 L 688 248 Z',
-  'M 862 152 L 882 142 L 888 170 L 868 178 Z',
-  'M 755 262 L 825 270 L 835 288 L 760 282 Z',
-  'M 800 325 L 885 320 L 920 365 L 895 405 L 835 400 L 795 365 Z',
-];
 
 export function ExploreLocations({
   activeLocation,
@@ -56,6 +38,7 @@ export function ExploreLocations({
   recentLocations,
   compareLocations,
   standard,
+  isDark,
   onSelectLocation,
   onRemoveRecent,
   onToggleCompare,
@@ -200,71 +183,14 @@ export function ExploreLocations({
 
       {/* Interactive World Map + Live Result Card */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 relative overflow-hidden bg-surface-secondary border border-border-subtle rounded-2xl min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] flex flex-col justify-between p-3 sm:p-4">
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-            <span className="text-xs font-semibold text-text-secondary">
-              Interactive Location Map (Active Marker Shows Live Data)
-            </span>
-            <span className="text-[11px] text-text-muted">
-              Only fetched locations display AQI readings
-            </span>
-          </div>
-
-          <div className="relative z-10 flex-1 my-3 rounded-xl bg-surface-base border border-border-subtle overflow-hidden">
-            <svg viewBox="0 0 1000 500" className="w-full h-full min-h-[190px] sm:min-h-[260px] lg:min-h-[300px]" role="img" aria-label="Global air quality map">
-              {[100, 200, 300, 400].map((y) => (
-                <line key={`lat-${y}`} x1="0" y1={y} x2="1000" y2={y} stroke="var(--ap-border-subtle)" strokeOpacity="0.35" strokeDasharray="3 5" />
-              ))}
-              {[200, 400, 600, 800].map((x) => (
-                <line key={`lon-${x}`} x1={x} y1="0" x2={x} y2="500" stroke="var(--ap-border-subtle)" strokeOpacity="0.35" strokeDasharray="3 5" />
-              ))}
-
-              {WORLD_LAND_PATHS.map((d, i) => (
-                <path key={i} d={d} fill="var(--ap-surface-card)" stroke="var(--ap-border-subtle)" strokeWidth="1.5" strokeLinejoin="round" />
-              ))}
-
-              {/* Unfetched quick-jump pins (coordinates only, no fabricated AQI) */}
-              {QUICK_LOCATIONS.filter((l) => l.id !== activeLocation.id).map((loc) => {
-                const { x, y } = projectLonLat(loc.longitude, loc.latitude);
-                return (
-                  <g
-                    key={loc.id}
-                    transform={`translate(${x}, ${y})`}
-                    onClick={() => onSelectLocation(loc)}
-                    className="cursor-pointer opacity-75 hover:opacity-100"
-                  >
-                    <circle r="4.5" fill="var(--ap-text-muted)" stroke="var(--ap-surface-base)" strokeWidth="1.5" />
-                    <text x="0" y="-10" textAnchor="middle" fill="var(--ap-text-secondary)" fontSize="9.5" fontWeight="600">
-                      {loc.name}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Active location marker with live fetched AQI */}
-              {(() => {
-                const { x, y } = projectLonLat(activeLocation.longitude, activeLocation.latitude);
-                const labelText = activeAqi !== null ? `${activeLocation.name} · ${activeAqi}` : `${activeLocation.name}`;
-                const pillWidth = Math.max(84, labelText.length * 6.8 + 18);
-                return (
-                  <g transform={`translate(${x}, ${y})`}>
-                    <circle r="18" fill={activeCat.colorHex} fillOpacity="0.25" />
-                    <circle r="7.5" fill={activeCat.colorHex} stroke="var(--ap-surface-base)" strokeWidth="2" />
-                    <g transform={`translate(${-pillWidth / 2}, -31)`}>
-                      <rect width={pillWidth} height="21" rx="10.5" fill={activeCat.colorHex} />
-                      <text x={pillWidth / 2} y="14" textAnchor="middle" fill="#080D18" fontSize="10.5" fontWeight="700" className="font-headline tabular-nums">
-                        {labelText}
-                      </text>
-                    </g>
-                  </g>
-                );
-              })()}
-            </svg>
-          </div>
-
-          <p className="relative z-10 text-xs text-text-muted">
-            Click any city pin or search above to fetch live Open-Meteo telemetry for that location.
-          </p>
+        <div className="lg:col-span-8 relative overflow-hidden bg-surface-secondary border border-border-subtle rounded-2xl min-h-[380px] sm:min-h-[450px] lg:min-h-[520px] shadow-xl">
+          <InteractiveWorldMap
+            activeLocation={activeLocation}
+            activeAqi={activeAqi}
+            activeColorHex={activeCat.colorHex}
+            isDark={isDark}
+            onSelectLocation={onSelectLocation}
+          />
         </div>
 
         {/* Selected Location Card */}

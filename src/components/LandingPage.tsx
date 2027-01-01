@@ -65,7 +65,7 @@ const MODULES: Array<{
   {
     route: 'explore',
     title: 'Explore Locations',
-    desc: 'Global Open-Meteo search and custom SVG world map with preset location pins.',
+    desc: 'Global Open-Meteo search and interactive Leaflet map with Satellite & Street layers.',
     icon: Globe,
     accent: 'secondary',
   },
@@ -140,7 +140,7 @@ const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Does the Explore map show live ground-station pins?',
-    a: 'No. Explore Locations uses a lightweight custom SVG world map with clickable preset location pins and a live marker for the active Open-Meteo (CAMS model) location. It is not a tiled pan/zoom map or a live monitoring-station network.',
+    a: 'No. Explore Locations uses an interactive pan-and-zoom Leaflet map (with Map, Satellite, and Street layers) showing preset location pins and a live marker for the selected Open-Meteo (CAMS model) coordinates. You can click anywhere on the map to fetch live readings for those coordinates.',
   },
   {
     q: 'Does AirPulse require Gemini AI to work?',
