@@ -165,19 +165,37 @@ export function InteractiveWorldMap({
         crossOrigin: true,
       }).addTo(group);
     } else if (isDark) {
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
-        crossOrigin: true,
-      }).addTo(group);
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &amp; GIS User Community',
+          maxZoom: 16,
+          crossOrigin: true,
+        },
+      ).addTo(group);
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 16,
+          crossOrigin: true,
+        },
+      ).addTo(group);
     } else {
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
-        crossOrigin: true,
-      }).addTo(group);
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: 'Tiles &copy; Esri &amp; GIS User Community',
+          maxZoom: 16,
+          crossOrigin: true,
+        },
+      ).addTo(group);
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 16,
+          crossOrigin: true,
+        },
+      ).addTo(group);
     }
   }, [layerStyle, isDark]);
 

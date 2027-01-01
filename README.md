@@ -81,7 +81,7 @@ Real-time global air-quality monitoring, deterministic **India CPCB NAQI** & **U
 |:---|:---:|:---|
 | **Landing Page** | 🏠 | Atmospheric hero, live location preview card, quick city search, preset jump buttons, signature equivalence showcase, 8-module overview, and **About the Project** band. |
 | **Overview Dashboard** | 📊 | Separate **US AQI**, **European AQI**, and **Calculated India CPCB** displays, interactive AQI gauge, 6 core pollutant cards (`PM2.5`, `PM10`, `CO`, `NO2`, `SO2`, `O3`) with 24h percentage deltas, cigarette-equivalence card, recent 24H/48H trend chart, health guidance, optional WAQI station banner, and optional AI plain-language summary. |
-| **Explore Locations** | 🧭 | Live Open-Meteo geocoding search across cities, towns, areas, states, and countries; interactive **Leaflet** map with **Map (Dark/Light)**, **Satellite**, and **Street** layers, preset pins, click-anywhere coordinate lookup, and active live AQI marker; quick-jump coordinates; **removable recent search chips**; one-click add/remove to comparison. |
+| **Explore Locations** | 🧭 | Live Open-Meteo geocoding search across cities, towns, areas, states, and countries; interactive **Leaflet** map with **Satellite**, **Terrain**, **Street**, and **Minimal (Dark/Light)** layers, preset pins, click-anywhere coordinate lookup, and active live AQI marker; quick-jump coordinates; **removable recent search chips**; one-click add/remove to comparison. |
 | **AQI Calculator** | 🧮 | Supports all **8 India CPCB pollutants** (`PM2.5`, `PM10`, `NO2`, `SO2`, `CO`, `O3`, `NH3`, `Pb`) and **US EPA (2024)** standards; optional **Official Minimum Data Check** (`≥3` pollutants including `PM2.5` or `PM10`); automatic CO `µg/m³ → mg/m³` conversion; upper-breakpoint overflow flag; sub-index breakdown; Load Active City & Reset actions. |
 | **Cigarette Calculator** | 🚬 | Four modes: **Constant Exposure** (`1h`, `4h`, `8h`, `12h`, `24h`, or custom duration), **Cumulative Hourly Exposure** (uses actual fetched hourly `PM2.5`, excludes missing hours rather than treating them as `0`), **AQI → Cigarettes**, and **Cigarettes → AQI** (two-way `PM2.5` breakpoint inversion for India CPCB & US EPA 2024). |
 | **Compare Locations** | ⚖️ | Parallel live comparison of **2–5 locations** on unified units with side-by-side table, lowest/highest `PM2.5` callouts, grouped bar chart, per-city error isolation, and optional AI comparison summary. |
@@ -161,7 +161,7 @@ AirPulse/
 │   │   ├── ExploreLocations.tsx    # Geocoding search, interactive map & recent chips
 │   │   ├── ForecastView.tsx        # 3 / 5 / 7-day forecast cards & chart
 │   │   ├── InteractiveAtmosphere.tsx # Theme-aware interactive canvas background
-│   │   ├── InteractiveWorldMap.tsx # Leaflet map (CARTO Dark/Voyager, Esri Satellite, OSM)
+│   │   ├── InteractiveWorldMap.tsx # Leaflet map (Esri Satellite/Terrain/Gray, OSM)
 │   │   ├── LandingPage.tsx         # Marketing hero, live preview, modules & About band
 │   │   ├── MethodologySettings.tsx # Formulas, standards, theme & provider settings
 │   │   └── OverviewDashboard.tsx   # Main AQI, pollutants, trend & guidance dashboard
@@ -341,7 +341,7 @@ Implemented in `/server/services/cigaretteService.ts` using the **Berkeley Earth
 ## 📍 Location Exploration
 
 - **Global Autocomplete:** Debounced 300ms lookup hitting `GET /api/geocode?q=...` across cities, towns, areas, states, and countries.
-- **Interactive Tile Map (Leaflet):** Real pan-and-zoom world map powered by keyless basemaps — **CARTO Dark Matter / Voyager** (auto-synced with theme), **Esri World Imagery Satellite** (with place labels), and **OpenStreetMap Street**. Preset pins show no fabricated AQI; click any pin or anywhere on the map to fetch live Open-Meteo readings for those coordinates.
+- **Interactive Tile Map (Leaflet):** Real pan-and-zoom world map powered by keyless basemaps — **Esri World Imagery Satellite** (default, with place labels), **Esri World Topo Terrain**, **OpenStreetMap Street**, and **Esri Dark/Light Gray Canvas** (Minimal, auto-synced with theme). Preset pins show no fabricated AQI; click any pin or anywhere on the map to fetch live Open-Meteo readings for those coordinates.
 - **Removable Recent Searches:** Saved strictly as coordinates in browser `localStorage` with one-click `×` removal.
 - **Multi-City Comparison:** Compare **2–5 locations** in parallel (`POST /api/compare`) on normalized units (`US AQI`, `European AQI`, `PM2.5`, `PM10`, `Cigarettes/day`), with graceful per-location error isolation.
 
